@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { buildPlayback } from '../core/src/build.ts';
 import { buildArticle } from '../core/src/article.ts';
-import { articleToMarkdown, frontmatterBlock, markdownToHtml, mdText, staticPage } from '../core/src/markdown.ts';
+import { articleToMarkdown, frontmatterBlock, markdownToHtml, mdText, staticPage, stripComments, tableCell } from '../core/src/markdown.ts';
 import { scopeLine, scopePlayback } from '../core/src/scope.ts';
 import type { Article, Playback } from '../core/src/model.ts';
 
@@ -53,7 +53,19 @@ describe('markdown from an article', () => {
     const html = markdownToHtml(`${mdText('<img src=x onerror=alert(1)> and **not bold**')}`);
     expect(html).not.toContain('<img');
     expect(html).toContain('&lt;img');
-    expect(html).toContain('**not bold**'.replace(/\*/g, '*'));
+    expect(html).toContain('**not bold**');
+  });
+
+  it('strips comments, and what is left cannot join up into another', () => {
+    expect(stripComments('a <!-- t1 --> b')).toBe('a  b');
+    expect(stripComments('a<!-- x -->b', ' ')).toBe('a b');
+    expect(stripComments('a <!-<!-- x -->- y --> b')).toBe('a  b');
+    expect(stripComments('never closed <!-- stays')).toBe('never closed <!-- stays');
+  });
+
+  it('keeps a table cell in its cell', () => {
+    expect(tableCell('a | b')).toBe('a \\| b');
+    expect(tableCell('a \\| b\n c')).toBe('a \\\\\\| b c');
   });
 
   it('writes front matter a YAML parser reads back', () => {

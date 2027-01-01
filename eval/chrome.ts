@@ -47,25 +47,49 @@ window.addEventListener('error', function (e) { __recordError(e.message || e); }
 window.addEventListener('unhandledrejection', function (e) { __recordError((e.reason && e.reason.message) || e.reason || 'unhandled rejection'); });
 </script>`;
 
-/** Strip markup to text, keeping block boundaries so sentences do not run together. */
+const TAG = /<(?=[a-z/!?])(\/?)([a-z][a-z0-9-]*)?[^>]*>/iy;
+const BLOCK = /^(?:h[1-6]|p|li|div|section|article|header|footer|summary|details|pre|tr|blockquote|figcaption|dt|dd|aside|nav|br)$/;
+const INLINE = /^(?:span|b|i|em|strong|a|code|small|time|label|button|dt|dd|cite|q|mark|kbd|abbr|sup|sub)$/;
+const RAW_END: Record<string, RegExp> = { script: /<\/script[^>]*>/gi, style: /<\/style[^>]*>/gi };
+const ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'", nbsp: ' ' };
+
+/**
+ * Markup to text in one pass, keeping block boundaries so sentences do not
+ * run together. One pass, so nothing removed or decoded is ever read again.
+ */
 export function visibleText(html: string): string {
-  let t = html.replace(/<script[\s\S]*?<\/script>/gi, '').replace(/<style[\s\S]*?<\/style>/gi, '');
-  t = t.replace(
-    /<(?:h[1-6]|p|li|div|section|article|header|footer|summary|details|pre|tr|blockquote|figcaption|dt|dd|aside|nav)\b[^>]*>/gi,
-    '\n',
-  );
-  // A label and its value sit in adjacent spans; without a space between them
-  // a reader of the text sees "7sValidate the example", which the page never shows.
-  t = t.replace(/<\/(?:span|b|i|em|strong|a|code|small|time|label|button|dt|dd|cite|q|mark|kbd|abbr|sup|sub)>/gi, ' ');
-  t = t.replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]+>/g, '').replace(/ {2,}/g, ' ');
-  t = t
-    .replace(/&amp;/g, '&')
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'")
-    .replace(/&nbsp;/g, ' ');
-  return t.replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+  let t = '';
+  let at = 0;
+  while (at < html.length) {
+    const lt = html.indexOf('<', at);
+    if (lt < 0) break;
+    t += html.slice(at, lt);
+    TAG.lastIndex = lt;
+    const tag = TAG.exec(html);
+    if (!tag) {
+      t += '<';
+      at = lt + 1;
+      continue;
+    }
+    at = TAG.lastIndex;
+    const closing = tag[1] === '/';
+    const name = (tag[2] ?? '').toLowerCase();
+    const end = closing ? undefined : RAW_END[name];
+    if (end) {
+      end.lastIndex = at;
+      at = end.exec(html) ? end.lastIndex : html.length;
+    } else if (!closing && BLOCK.test(name)) t += '\n';
+    // A label and its value sit in adjacent spans; without a space between them
+    // a reader of the text sees "7sValidate the example", which the page never shows.
+    else if (closing && INLINE.test(name)) t += ' ';
+  }
+  t += html.slice(at);
+  return t
+    .replace(/ {2,}/g, ' ')
+    .replace(/&(amp|lt|gt|quot|#39|nbsp);/g, (_, e: string) => ENTITIES[e])
+    .replace(/[ \t]+\n/g, '\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
 }
 
 /**

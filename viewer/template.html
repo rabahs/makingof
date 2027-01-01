@@ -1115,7 +1115,7 @@ input[type=range] {
       var row = el('div', 'wrong-row wrong-' + r.failure);
       var head = el('div', 'wrong-head');
       var a = el('a', 'wrong-what', r.what);
-      a.href = '#b-' + r.failedBeatId;
+      a.href = '#b-' + encodeURIComponent(r.failedBeatId);
       head.appendChild(el('span', 'wrong-class', FAIL_LABEL[r.failure] || r.failure));
       head.appendChild(a);
       head.appendChild(el('span', 'wrong-ch', 'ch ' + r.chapterIndex));

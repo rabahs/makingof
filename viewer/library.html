@@ -246,7 +246,7 @@ footer code { font-family: var(--font-mono); font-size: .78rem; }
 
   function row(s) {
     var a = el('a', 'row');
-    a.href = '/s/' + s.id;
+    a.href = '/s/' + encodeURIComponent(s.id);
     a.dataset.search = ((s.title || '') + ' ' + s.project + ' ' + s.id).toLowerCase();
     var t = el('div', 'title', s.title || '(untitled)');
     if (s.live) t.appendChild(el('span', 'badge live', 'live'));
@@ -265,7 +265,7 @@ footer code { font-family: var(--font-mono); font-size: .78rem; }
     facts.appendChild(el('span', null, s.id.slice(0, 8)));
     a.appendChild(facts);
     var actions = el('div', 'actions');
-    var art = el('a', null, 'Article'); art.href = '/s/' + s.id + '/article';
+    var art = el('a', null, 'Article'); art.href = '/s/' + encodeURIComponent(s.id) + '/article';
     art.addEventListener('click', function (e) { e.stopPropagation(); });
     actions.appendChild(art);
     a.appendChild(actions);

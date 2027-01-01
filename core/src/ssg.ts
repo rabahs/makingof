@@ -10,7 +10,7 @@
 
 import { copyFileSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { frontmatterBlock } from './markdown.ts';
+import { frontmatterBlock, stripComments } from './markdown.ts';
 
 export type Ssg = 'astro' | 'hugo' | 'jekyll' | 'eleventy' | 'mkdocs' | 'docusaurus';
 export const SSGS: Ssg[] = ['astro', 'hugo', 'jekyll', 'eleventy', 'mkdocs', 'docusaurus'];
@@ -39,6 +39,11 @@ export interface SsgResult {
 /** A slug from a title: lower case, hyphens, at most 60 characters. */
 export function slugOf(title: string): string {
   return title.toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60).replace(/-+$/, '') || 'making-of';
+}
+
+/** Braces start an expression in MDX. A pair already escaped is left as it is, or the brace would come free again. */
+function escapeBraces(line: string): string {
+  return line.replace(/\\.|[{}]/g, (m) => (m.length > 1 ? m : `\\${m}`));
 }
 
 function rewriteMedia(md: string, to: (file: string) => string): string {
@@ -111,10 +116,9 @@ function layout(ssg: Ssg, p: SsgPost): Layout {
         link: (f) => `./media/${f}`,
         frontmatter: { ...base, slug: p.slug, date: p.date, draft: true },
         // Docusaurus reads .md as MDX: comments are not allowed and braces start expressions.
-        body: (md) => md
-          .replace(/<!--[\s\S]*?-->/g, '')
+        body: (md) => stripComments(md)
           .split('\n')
-          .map((l) => (/^\s*</.test(l) || /^\s*(```|~~~)/.test(l) ? l : l.replace(/([{}])/g, '\\$1')))
+          .map((l) => (/^\s*</.test(l) || /^\s*(```|~~~)/.test(l) ? l : escapeBraces(l)))
           .join('\n'),
         notes: ['Set draft: false when you have read it.'],
       };

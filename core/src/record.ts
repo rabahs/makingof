@@ -17,6 +17,7 @@
 
 import { appendFileSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
+import { tableCell } from './markdown.ts';
 
 export type RecordLevel = 'stills' | 'clips' | 'off';
 
@@ -176,7 +177,7 @@ export function addNote(root: string, entry: Omit<NoteEntry, 'ts'>, now = new Da
   appendFileSync(join(dir, 'log.jsonl'), `${JSON.stringify(full)}\n`);
   const idx = join(dir, 'index.md');
   if (!existsSync(idx)) writeFileSync(idx, '# Making-of record\n\n| When | Kind | Version | What | Why | Media |\n|---|---|---|---|---|---|\n');
-  const cell = (s?: string) => (s ?? '').replace(/\|/g, '\\|').replace(/\s+/g, ' ').trim();
+  const cell = (s?: string) => tableCell(s ?? '');
   const media = (full.media ?? []).map((m) => `[${cell(m.split('/').pop())}](${relative(dir, resolve(root, m))})`).join(' ');
   appendFileSync(idx, `| ${full.ts.slice(0, 16).replace('T', ' ')} | ${full.kind} | ${cell(full.version)} | ${cell(full.what)} | ${cell(full.why)} | ${media} |\n`);
   return full;

@@ -53,6 +53,32 @@ export function mdText(s: string): string {
     .trim();
 }
 
+/**
+ * Markdown without its HTML comments. Repeated until nothing changes, so what
+ * is left around one comment cannot join up into another.
+ */
+export function stripComments(md: string, fill = ''): string {
+  let text = md;
+  for (;;) {
+    let out = '';
+    let at = 0;
+    for (;;) {
+      const open = text.indexOf('<!--', at);
+      const close = open < 0 ? -1 : text.indexOf('-->', open + 4);
+      if (close < 0) break;
+      out += text.slice(at, open) + fill;
+      at = close + 3;
+    }
+    if (at === 0) return text;
+    text = out + text.slice(at);
+  }
+}
+
+/** Text safe inside one cell of a Markdown table: backslashes first, so none can undo the escaped pipe. */
+export function tableCell(s: string): string {
+  return s.replace(/\\/g, '\\\\').replace(/\|/g, '\\|').replace(/\s+/g, ' ').trim();
+}
+
 function fence(body: string, lang = ''): string {
   // A fence longer than any run of backticks inside, so session text cannot close it.
   const longest = Math.max(2, ...(body.match(/`+/g) ?? []).map((r) => r.length));

@@ -18,7 +18,7 @@ import { createHash } from 'node:crypto';
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { escapeHtml, frontmatterBlock, markdownToHtml, staticPage } from './markdown.ts';
+import { escapeHtml, frontmatterBlock, markdownToHtml, staticPage, stripComments } from './markdown.ts';
 import { slugOf, writeSsg, type Ssg, type SsgResult } from './ssg.ts';
 import { assignToTurns, chooseForTurns, prepareMedia, scanMedia, trimLabel, type MediaItem, type PreparedMedia } from './media.ts';
 import type { Playback } from './model.ts';
@@ -208,9 +208,7 @@ export function hashOf(s: string): string {
 
 /** Prose with quotes, code, links, comments and brackets taken out: what numbers are checked in. */
 function proseOnly(md: string): string {
-  return md
-    .replace(DISCLOSURE, ' ')
-    .replace(/<!--[\s\S]*?-->/g, ' ')
+  return stripComments(md.replace(DISCLOSURE, ' '), ' ')
     .replace(/```[\s\S]*?```/g, ' ')
     .replace(/`[^`]*`/g, ' ')
     .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
@@ -264,7 +262,7 @@ export function quotesOf(md: string): Array<{ text: string; line: number }> {
     if (/^\s*(```|~~~)/.test(raw)) inFence = !inFence;
     if (inFence) return;
     // Captions and link targets are the writer's own words, not quotes.
-    const line = raw.replace(/<!--[\s\S]*?-->/g, '').replace(/`[^`]*`/g, '').replace(/\[Author:[^\]]*\]/gi, '').replace(/!?\[[^\]]*\]\([^)]*\)/g, '');
+    const line = stripComments(raw).replace(/`[^`]*`/g, '').replace(/\[Author:[^\]]*\]/gi, '').replace(/!?\[[^\]]*\]\([^)]*\)/g, '');
     const bq = /^\s*>\s?(.*)$/.exec(line);
     if (bq) {
       if (RESTATED.test(bq[1].trim())) return;
@@ -620,7 +618,7 @@ export async function renderPost(dir: string, o: RenderOptions): Promise<RenderR
     }
     // Brackets are highlighted after rendering: as HTML at the start of a
     // paragraph they would turn the whole paragraph into raw HTML.
-    const body = markdownToHtml(md.replace(/<!--[\s\S]*?-->/g, '')).replace(/\[Author:([^\]]*)\]/gi, (m) => `<mark>${m}</mark>`);
+    const body = markdownToHtml(stripComments(md)).replace(/\[Author:([^\]]*)\]/gi, (m) => `<mark>${m}</mark>`);
     writeFileSync(join(site, 'index.html'), staticPage({ title, description, bodyHtml: body, url: o.siteUrl, image: card }));
     files.push(join(site, 'index.html'));
   }

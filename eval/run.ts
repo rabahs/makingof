@@ -21,6 +21,7 @@ import { fileURLToPath } from 'node:url';
 import { composeArticle } from '../core/src/article.ts';
 import { buildPlayback } from '../core/src/build.ts';
 import { listSessions, resolveSession, type SessionRef } from '../core/src/discover.ts';
+import { tableCell } from '../core/src/markdown.ts';
 import { renderArticle, renderPage } from '../core/src/render.ts';
 import { selectEngine, type EngineName } from '../core/src/story/engine.ts';
 import { parseMode, profileFor } from '../core/src/modes.ts';
@@ -279,7 +280,7 @@ function markdown(run: Run, prev?: Run): string {
       const [sev, check] = k.split(':');
       L.push(`### ${sev === 'fail' ? 'FAIL' : 'warn'} · ${check} · ${list.length} across ${new Set(list.map((x) => x.s.id)).size} sessions`);
       L.push('');
-      for (const { s, f } of list.slice(0, 8)) L.push(`- \`${s.id.slice(0, 8)}\` ${f.view}: ${f.evidence.replace(/\|/g, '\\|')}`);
+      for (const { s, f } of list.slice(0, 8)) L.push(`- \`${s.id.slice(0, 8)}\` ${f.view}: ${tableCell(f.evidence)}`);
       if (list.length > 8) L.push(`- … ${list.length - 8} more`);
       L.push('');
     }
