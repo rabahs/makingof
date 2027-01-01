@@ -1,0 +1,12 @@
+{
+  "name": "makingof",
+  "description": "makingof: write up, teach from and keep your Claude Code sessions.",
+  "owner": { "name": "Rabah Shihab", "url": "https://github.com/rabahs" },
+  "plugins": [
+    {
+      "name": "makingof",
+      "source": "./plugin",
+      "description": "Turn a Claude Code session into a making-of people want to read, keep a record from a project's first day, and keep sessions past the 30-day cleanup."
+    }
+  ]
+}

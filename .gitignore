@@ -1,0 +1,97 @@
+# --- dependencies ---
+node_modules/
+.pnp
+.pnp.js
+.yarn/
+
+# --- build and cache ---
+dist/
+build/
+*.tsbuildinfo
+.eslintcache
+.vitest/
+coverage/
+
+# --- this project handles other people's transcripts ---
+# Everything below is content, not code, and none of it belongs in a repo.
+
+# Eval runs: built pages from real sessions, and the judge cache.
+eval/results/
+
+# Generated pages, casts and reports. These embed real session content:
+# commands, file paths, screenshots and the model's own words.
+out/
+
+# Model answers cached by the claude-code engine. Same content, smaller.
+.cache/
+**/.cache/
+
+# Session transcripts. A raw .jsonl is a full recording of somebody's work,
+# including whatever secrets they typed that day. The only ones we keep are the
+# synthetic fixtures the tests run against.
+*.jsonl
+!test/fixtures/*.jsonl
+
+# Terminal replays and their subtitles, if generated outside out/.
+*.cast
+*.vtt
+
+# The local list of names, companies and identifiers to redact. Personal by
+# definition; redact.example.json shows the shape.
+redact.json
+
+# Anything exported while working: screenshots, audio, video.
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.mp4
+*.mov
+*.webm
+*.aiff
+*.m4a
+*.mp3
+!docs/**/*.png
+
+# --- environment and credentials ---
+.env
+.env.*
+!.env.example
+*.pem
+*.p8
+*.p12
+*.keystore
+.npmrc
+
+# --- local agent and tooling state ---
+# Project-level CLAUDE.md is shared on purpose; per-machine overrides are not.
+.claude/settings.local.json
+.claude/*.local.json
+
+# --- editors and operating systems ---
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+Thumbs.db
+desktop.ini
+.idea/
+*.swp
+*.swo
+*~
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+
+# --- logs and scratch ---
+*.log
+npm-debug.log*
+yarn-error.log*
+tmp/
+temp/
+scratch/
+
+# makingof run on its own repo while testing the plugin
+.makingof/
+/makingof/

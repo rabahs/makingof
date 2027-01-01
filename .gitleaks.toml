@@ -1,0 +1,25 @@
+# Secret-scan configuration. Runs in CI on every push; see
+# .github/workflows/ci.yml.
+#
+# This repository is a redaction tool, so its test suite necessarily contains
+# strings shaped like credentials — that is the thing under test.
+#
+# The allowlist matches those exact invented literals and nothing else. It
+# deliberately does NOT exempt a path: a `paths` allowlist would excuse every
+# future secret dropped into test/, which is the failure mode this file exists
+# to prevent.
+
+[extend]
+useDefault = true
+
+# One [allowlist] table, not [[allowlists]]: older gitleaks versions, the CI
+# action's among them, ignore the plural form without saying so.
+[allowlist]
+description = "Invented credentials asserted against in test/pipeline.test.ts"
+regexes = [
+  '''abc123XYZ987def''',
+  '''FAKE1234AB''',
+  '''zq8KpL2mN9rT4vW7''',
+  '''k9Lm2Pq8Rt4Vx6Zy''',
+  '''admin:Pa55word-long''',
+]

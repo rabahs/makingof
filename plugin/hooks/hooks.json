@@ -1,0 +1,11 @@
+{
+  "description": "makingof: ask once per project whether to keep a making-of record; keep the sessions of projects that said yes.",
+  "hooks": {
+    "SessionStart": [
+      { "matcher": "startup", "hooks": [ { "type": "command", "command": "\"${CLAUDE_PLUGIN_ROOT}\"/scripts/session-start.sh", "timeout": 10 } ] }
+    ],
+    "SessionEnd": [
+      { "hooks": [ { "type": "command", "command": "\"${CLAUDE_PLUGIN_ROOT}\"/scripts/session-end.sh", "timeout": 10 } ] }
+    ]
+  }
+}

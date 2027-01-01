@@ -1,0 +1,77 @@
+{
+  "name": "makingof",
+  "version": "0.1.0",
+  "description": "Turn an AI coding session into something people want to read: the story, a lesson, or the technical record. Every quote is checked against the session.",
+  "keywords": [
+    "claude-code",
+    "making-of",
+    "ai",
+    "agent",
+    "session",
+    "blog",
+    "teaching",
+    "redaction",
+    "playback"
+  ],
+  "author": "Rabah Shihab (https://github.com/rabahs)",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rabahs/makingof.git"
+  },
+  "homepage": "https://github.com/rabahs/makingof#readme",
+  "bugs": {
+    "url": "https://github.com/rabahs/makingof/issues"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "type": "module",
+  "private": true,
+  "bin": {
+    "makingof": "./core/dist/cli.js",
+    "aiexplainer": "./core/dist/cli.js"
+  },
+  "main": "./core/dist/index.js",
+  "types": "./core/dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./core/dist/index.d.ts",
+      "default": "./core/dist/index.js"
+    }
+  },
+  "files": [
+    "core/dist",
+    "viewer",
+    "claude-md-snippet.md",
+    "redact.example.json",
+    "prompts"
+  ],
+  "scripts": {
+    "cli": "tsx core/src/cli.ts",
+    "list": "tsx core/src/cli.ts list",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "article": "tsx core/src/cli.ts article",
+    "playback": "tsx core/src/cli.ts build",
+    "compile": "node -e \"require('fs').rmSync('core/dist',{recursive:true,force:true})\" && tsc -p tsconfig.build.json && node -e \"require('fs').chmodSync('core/dist/cli.js',0o755)\"",
+    "prepare": "npm run compile",
+    "eval": "tsx eval/run.ts",
+    "prepublishOnly": "npm run typecheck && npm test",
+    "smoke": "npm pack --dry-run",
+    "prepublish-check": "bash scripts/prepublish-check.sh"
+  },
+  "dependencies": {
+    "diff": "^10.0.1"
+  },
+  "optionalDependencies": {
+    "sharp": "^0.35.6"
+  },
+  "devDependencies": {
+    "@types/diff": "^8.0.0",
+    "@types/node": "^22.10.0",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}

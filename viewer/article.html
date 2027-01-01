@@ -1,0 +1,1579 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__</title>
+__META__
+<!-- No webfont link on purpose. A built page is meant to be opened from disk
+     and handed to someone, so it must not call out to a CDN: that would leak
+     the reader's address and referrer to a third party, and break entirely
+     offline. The stacks below name the designed faces first and fall back to
+     the system's own, which every platform has. -->
+<style>
+:root {
+  --paper:        #f6f4f0;
+  --surface:      #fffefc;
+  --surface-sunk: #edeae4;
+  --ink:          #191817;
+  --ink-soft:     #55524c;
+  --ink-faint:    #86827a;
+  --rule:         #ddd8cf;
+  --rule-strong:  #c6c0b4;
+  --signal:       #d2481c;
+  --signal-soft:  #f3ddd4;
+  --phase-investigate: #43708f;
+  --phase-implement:   #3d7f5c;
+  --phase-verify:      #8a6d24;
+  --phase-deliver:     #6f5596;
+  --phase-discuss:     #6d6f76;
+  --add:    #2f6f4a;
+  --add-bg: #e4f1e8;
+  --del:    #a33a2c;
+  --del-bg: #f8e5e1;
+  --code-bg:   #fbfaf7;
+  --code-bar:  #f1eee8;
+  --code-ink:  #2b2926;
+  --syn-comment: #7c8a7f;
+  --syn-string:  #3f7a4a;
+  --syn-number:  #9a5b1f;
+  --syn-keyword: #7d4a9e;
+  --syn-def:     #2b5f96;
+  --font-ui:     'Archivo', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-read:   'Newsreader', ui-serif, Georgia, 'Times New Roman', serif;
+  --font-mono:   'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper:        #14161a;
+    --surface:      #1b1e24;
+    --surface-sunk: #101216;
+    --ink:          #ece9e3;
+    --ink-soft:     #aaa69e;
+    --ink-faint:    #77746d;
+    --rule:         #2b2f36;
+    --rule-strong:  #3c414a;
+    --signal:       #ff6a33;
+    --signal-soft:  #3d2419;
+    --phase-investigate: #7fb0d0;
+    --phase-implement:   #6fc396;
+    --phase-verify:      #d0ab55;
+    --phase-deliver:     #a992d6;
+    --phase-discuss:     #9a9da6;
+    --add: #7fce9f; --add-bg: #16301f;
+    --del: #f0907f; --del-bg: #34191a;
+    --code-bg:   #14171c;
+    --code-bar:  #1b1f26;
+    --code-ink:  #d8d4cc;
+    --syn-comment: #7f8b84;
+    --syn-string:  #8fd39a;
+    --syn-number:  #e0a76a;
+    --syn-keyword: #c79bea;
+    --syn-def:     #7fb3e8;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper:#14161a; --surface:#1b1e24; --surface-sunk:#101216;
+  --ink:#ece9e3; --ink-soft:#aaa69e; --ink-faint:#77746d;
+  --rule:#2b2f36; --rule-strong:#3c414a;
+  --signal:#ff6a33; --signal-soft:#3d2419;
+  --phase-investigate:#7fb0d0; --phase-implement:#6fc396; --phase-verify:#d0ab55;
+  --phase-deliver:#a992d6; --phase-discuss:#9a9da6;
+  --add:#7fce9f; --add-bg:#16301f; --del:#f0907f; --del-bg:#34191a;
+  --code-bg:#14171c; --code-bar:#1b1f26; --code-ink:#d8d4cc;
+  --syn-comment:#7f8b84; --syn-string:#8fd39a; --syn-number:#e0a76a;
+  --syn-keyword:#c79bea; --syn-def:#7fb3e8;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-read);
+  font-size: 18px;
+  line-height: 1.62;
+  -webkit-font-smoothing: antialiased;
+}
+:focus-visible { outline: 2px solid var(--signal); outline-offset: 3px; }
+
+.wrap { max-width: 40rem; margin: 0 auto; padding: 3.5rem 1.5rem 6rem; }
+.eyebrow {
+  font-family: var(--font-ui);
+  font-size: .72rem;
+  letter-spacing: .13em;
+  text-transform: uppercase;
+  font-weight: 600;
+  color: var(--ink-faint);
+}
+
+/* ---- masthead ---- */
+h1 {
+  font-family: var(--font-ui);
+  font-size: clamp(2rem, 6vw, 2.9rem);
+  line-height: 1.08;
+  letter-spacing: -.02em;
+  font-weight: 700;
+  margin: .8rem 0 0;
+  text-wrap: balance;
+}
+.standfirst {
+  font-size: 1.28rem;
+  line-height: 1.5;
+  color: var(--ink-soft);
+  margin: 1rem 0 0;
+  text-wrap: pretty;
+}
+/* A session still under way is a snapshot, and the page should not pretend
+   otherwise. */
+.byline .live {
+  color: var(--signal);
+  font-weight: 600;
+}
+.byline .live::before {
+  content: '';
+  display: inline-block;
+  width: .42rem;
+  height: .42rem;
+  border-radius: 50%;
+  background: var(--signal);
+  margin-right: .35rem;
+  vertical-align: baseline;
+}
+.byline {
+  font-family: var(--font-ui);
+  font-size: .82rem;
+  color: var(--ink-faint);
+  margin-top: 1.1rem;
+  padding-bottom: 1.6rem;
+  border-bottom: 2px solid var(--ink);
+  display: flex;
+  flex-wrap: wrap;
+  gap: .3rem .9rem;
+}
+
+/* ---- the situation ---- */
+.situation { margin: 2.4rem 0 0; }
+.situation h2, .part h2, .closer h2 {
+  font-family: var(--font-ui);
+  font-size: 1.02rem;
+  letter-spacing: .02em;
+  font-weight: 700;
+  margin: 0 0 .7rem;
+}
+.trigger {
+  margin: 1.1rem 0;
+  padding: 1rem 1.2rem;
+  background: var(--surface);
+  border-left: 3px solid var(--signal);
+  border-radius: 0 4px 4px 0;
+  font-size: 1.1rem;
+  font-style: italic;
+}
+.trigger cite {
+  display: block;
+  font-family: var(--font-ui);
+  font-style: normal;
+  font-size: .72rem;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  margin-bottom: .4rem;
+}
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .3rem 1.6rem;
+  font-family: var(--font-ui);
+  font-size: .85rem;
+  color: var(--ink-soft);
+  margin-top: 1.2rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--rule);
+}
+.facts b { color: var(--ink); font-weight: 600; }
+
+/* ---- connective tissue between milestones ---- */
+.bridge {
+  font-family: var(--font-ui);
+  font-size: .82rem;
+  color: var(--ink-faint);
+  text-align: center;
+  margin: 2.6rem 0 2.2rem;
+  display: flex;
+  align-items: center;
+  gap: .9rem;
+}
+.bridge::before, .bridge::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--rule);
+}
+
+/* ---- a milestone ---- */
+.part { margin-top: 2.6rem; }
+.part-head { display: flex; align-items: baseline; gap: .7rem; margin-bottom: .2rem; }
+.part-num {
+  font-family: var(--font-mono);
+  font-size: .85rem;
+  color: var(--signal);
+  font-weight: 700;
+}
+.part-phase {
+  font-family: var(--font-ui);
+  font-size: .64rem;
+  letter-spacing: .11em;
+  text-transform: uppercase;
+  font-weight: 700;
+  color: var(--phase);
+  margin-left: auto;
+}
+.phase-investigate { --phase: var(--phase-investigate); }
+.phase-implement   { --phase: var(--phase-implement); }
+.phase-verify      { --phase: var(--phase-verify); }
+.phase-deliver     { --phase: var(--phase-deliver); }
+.phase-discuss     { --phase: var(--phase-discuss); }
+.part h3 {
+  font-family: var(--font-ui);
+  font-size: 1.42rem;
+  line-height: 1.22;
+  letter-spacing: -.01em;
+  font-weight: 600;
+  margin: 0 0 .9rem;
+  text-wrap: balance;
+}
+.ask {
+  margin: 0 0 1.1rem;
+  font-size: 1.02rem;
+  color: var(--ink-soft);
+  padding-left: .95rem;
+  border-left: 2px solid var(--rule-strong);
+}
+.ask cite {
+  display: block;
+  font-family: var(--font-ui);
+  font-style: normal;
+  font-size: .68rem;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  margin-bottom: .25rem;
+}
+.part p { margin: 0 0 1rem; }
+.finding {
+  margin: 1.3rem 0;
+  padding: 1rem 1.2rem;
+  background: var(--surface-sunk);
+  border-radius: 5px;
+  font-size: 1.06rem;
+}
+.finding .eyebrow { display: block; margin-bottom: .35rem; }
+
+.lede { font-size: 1.12rem; line-height: 1.58; }
+.own-words {
+  margin: .4rem 0 1.1rem;
+  padding: .7rem 1rem;
+  border-left: 2px solid var(--rule-strong);
+  color: var(--ink-soft);
+  font-size: .98rem;
+  font-style: italic;
+}
+.own-words cite {
+  display: block;
+  font-family: var(--font-ui);
+  font-style: normal;
+  font-size: .66rem;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  margin-bottom: .3rem;
+}
+.lesson-line { font-size: 1.02rem; }
+.habits-line { font-family: var(--font-ui); font-size: .82rem; color: var(--ink-faint); margin-top: 1.4rem; }
+.habits-line .eyebrow { display: inline; }
+
+.sources { margin: 1.1rem 0 0; }
+.sources summary {
+  cursor: pointer;
+  font-family: var(--font-ui);
+  font-size: .8rem;
+  color: var(--ink-soft);
+  list-style: none;
+}
+.sources summary::-webkit-details-marker { display: none; }
+.sources summary::before { content: '▸ '; color: var(--signal); }
+.sources[open] summary::before { content: '▾ '; }
+.source-list {
+  margin: .6rem 0 0;
+  padding-left: 1.2rem;
+  font-family: var(--font-ui);
+  font-size: .82rem;
+  color: var(--ink-soft);
+  display: flex;
+  flex-direction: column;
+  gap: .2rem;
+}
+.source-date { color: var(--ink-faint); margin-right: .6rem; font-variant-numeric: tabular-nums; }
+
+/* the reader weighs the options before the answer is shown */
+.options-blind li { opacity: .78; }
+.reveal {
+  margin-top: .7rem;
+  font-family: var(--font-ui);
+  font-size: .8rem;
+  font-weight: 600;
+  color: var(--signal);
+  background: none;
+  border: 1px dashed var(--signal);
+  border-radius: 4px;
+  padding: .4rem .7rem;
+  cursor: pointer;
+}
+.reveal:hover { background: var(--signal-soft); }
+.consequence {
+  margin: .7rem 0 0;
+  font-size: .95rem;
+  color: var(--ink-soft);
+  padding-left: .9rem;
+  border-left: 2px solid var(--signal);
+}
+.lesson-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .3rem .8rem;
+  margin-top: .3rem;
+  font-family: var(--font-ui);
+  font-size: .76rem;
+  color: var(--ink-faint);
+}
+.lesson-seen {
+  color: var(--signal);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.lesson-cost { font-style: italic; }
+.closing-shot { margin-top: 1.6rem; }
+
+/* ---- the change, folded ---- */
+.change-fold { margin: 1.1rem 0; }
+.change-fold summary {
+  cursor: pointer;
+  font-family: var(--font-ui);
+  font-size: .82rem;
+  color: var(--ink-soft);
+  padding: .45rem .7rem;
+  border: 1px dashed var(--rule-strong);
+  border-radius: 4px;
+  list-style: none;
+}
+.change-fold summary::-webkit-details-marker { display: none; }
+.change-fold summary::before { content: '▸ '; color: var(--signal); }
+.change-fold[open] summary::before { content: '▾ '; }
+.change-fold[open] summary { border-radius: 4px 4px 0 0; border-bottom: 0; }
+.change-fold .change { border-radius: 0 0 5px 5px; }
+.fold-meta { font-family: var(--font-mono); font-size: .72rem; color: var(--ink-faint); }
+
+/* ---- how it was done: the method, then the commands themselves ---- */
+.method {
+  margin: 1.3rem 0;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  background: var(--surface);
+  overflow: hidden;
+}
+.method-note {
+  padding: .85rem 1.05rem;
+  font-size: .98rem;
+  line-height: 1.5;
+  border-bottom: 1px solid var(--rule);
+  background: var(--surface-sunk);
+}
+.method-note .eyebrow { display: block; margin-bottom: .3rem; }
+/* A window, not a wall: every milestone's block is the same height whether it
+   holds two commands or five, and playing it never reflows the page. */
+.transcript {
+  padding: .3rem 0 .45rem;
+  position: relative;
+  background: #050b06;
+  border-top: 1px solid #1d3a26;
+  border-bottom: 1px solid #1d3a26;
+  min-height: 11rem;
+  max-height: 21rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  /* Deliberately not smooth: the replay moves line to line quickly, and an
+     easing animation lags behind the cursor rather than following it. */
+}
+.tline { padding: .45rem 1.05rem; }
+.tline + .tline { border-top: 1px dashed #16301d; }
+/* During playback the lines arrive one at a time and the current one leads. */
+.transcript.playing .tline { opacity: .35; transition: opacity .2s ease; }
+.transcript.playing .tline[hidden] { display: none; }
+.transcript.playing .tline.now { opacity: 1; }
+.tline .goal {
+  font-family: var(--font-ui);
+  font-size: .78rem;
+  color: #86c99a;
+  display: block;
+  margin-bottom: .25rem;
+}
+.tline .goal::before { content: '# '; color: #4f9e68; }
+.tline .outcome { display: block; margin-top: .2rem; font-size: .84rem; color: #b9e3c3; white-space: pre-wrap; overflow-wrap: anywhere; }
+.tline.failed .outcome { color: #e0b96a; }
+.transcript.plain { background: transparent; border: 1px solid var(--rule); color: var(--ink); }
+.transcript.plain .tline + .tline { border-top: 1px solid var(--rule); }
+.transcript.plain .goal { color: var(--ink); }
+.transcript.plain .goal::before { content: ''; }
+.transcript.plain .plain { color: var(--ink-faint); }
+.transcript.plain .outcome { color: var(--ink); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .8rem; }
+.transcript.plain .tline.failed .outcome { color: var(--danger, #a33); }
+.show-term { margin-right: .5rem; }
+.tline pre {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: .76rem;
+  line-height: 1.5;
+  overflow-x: auto;
+  white-space: pre;
+}
+/* Monochrome phosphor, matching the terminal replay. */
+.tline pre { color: #6fdd8b; }
+.tline .cmd { color: #9dff9d; }
+.tline .cmd .p { color: #33ff66; font-weight: 700; }
+.tline .out { color: #4f9e68; }
+.tline.failed .out { color: #ffd24a; }
+/* A class selector with `display` beats the browser's [hidden] rule, so the
+   plain line stayed visible while its command was still being typed. */
+.tline .plain[hidden], .tline .out[hidden] { display: none; }
+/* The plain reading sits with the goal, above the command, so it is on screen
+   while the command is being typed rather than arriving after it. */
+.tline .plain {
+  display: block;
+  font-family: var(--font-ui);
+  font-size: .78rem;
+  color: #5f9a70;
+  margin: -.1rem 0 .35rem .9rem;
+  padding-left: .55rem;
+  border-left: 1px solid #1d3a26;
+}
+.tline .took {
+  font-family: var(--font-mono);
+  font-size: .7rem;
+  color: #4f9e68;
+  float: right;
+}
+.tcursor {
+  display: inline-block;
+  width: .5em;
+  height: 1em;
+  background: #33ff66;
+  vertical-align: text-bottom;
+  animation: tblink 1.1s steps(2, start) infinite;
+}
+@keyframes tblink { to { visibility: hidden; } }
+@media (prefers-reduced-motion: reduce) { .tcursor { animation: none; } }
+.method-head {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  padding: .45rem .7rem .45rem 1.05rem;
+  background: #0b1a0f;
+  border-bottom: 1px solid #1d3a26;
+  color: #86c99a;
+}
+.method-head .eyebrow { flex: 1; }
+.replay {
+  border: 1px solid var(--rule-strong);
+  background: var(--surface);
+  color: var(--ink);
+  border-radius: 4px;
+  font: 600 .72rem/1 var(--font-ui);
+  padding: .38rem .6rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.replay:hover { border-color: var(--signal); color: var(--signal); }
+.method-foot {
+  padding: .5rem 1.05rem .6rem;
+  border-top: 1px solid var(--rule);
+  font-family: var(--font-ui);
+  font-size: .72rem;
+  color: var(--ink-faint);
+}
+.lookups { list-style: none; margin: .4rem 0 0; padding: 0; font-size: .86rem; }
+.lookups li { display: flex; flex-direction: column; gap: .1rem; padding: .3rem 0; border-top: 1px solid var(--rule, rgba(128,128,128,.25)); }
+.lookup-answer { color: var(--ink-faint, #777); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .78rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* ---- the code, explained before it is shown ---- */
+.code-panel {
+  margin: 1.4rem 0;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  background: var(--surface);
+  overflow: hidden;
+}
+.code-note {
+  padding: .85rem 1.05rem;
+  font-size: .98rem;
+  line-height: 1.5;
+  background: var(--surface-sunk);
+  border-bottom: 1px solid var(--rule);
+}
+.code-note .eyebrow { display: block; margin-bottom: .3rem; }
+.code-files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .3rem .5rem;
+  padding: .6rem 1.05rem;
+  border-bottom: 1px solid var(--rule);
+}
+.code-file {
+  font-family: var(--font-mono);
+  font-size: .72rem;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  padding: .15rem .45rem;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+.code-file b { color: var(--ink); font-weight: 700; }
+.code-file .plus { color: var(--add); }
+.code-file .minus { color: var(--del); }
+
+/* ---- the change, shown small ---- */
+figure { margin: 1.4rem 0; }
+.change {
+  border: 1px solid var(--rule);
+  border-radius: 5px;
+  overflow: hidden;
+  background: var(--surface);
+}
+.change-head {
+  display: flex;
+  align-items: baseline;
+  gap: .6rem;
+  padding: .45rem .8rem;
+  background: var(--surface-sunk);
+  border-bottom: 1px solid var(--rule);
+  font-family: var(--font-mono);
+  font-size: .74rem;
+}
+.change-path { font-weight: 700; overflow-x: auto; white-space: nowrap; }
+.change-count { margin-left: auto; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.change-count .plus { color: var(--add); font-weight: 700; }
+.change-count .minus { color: var(--del); font-weight: 700; }
+.change pre {
+  margin: 0;
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: .74rem;
+  line-height: 1.5;
+}
+.change .l { display: block; padding: 0 .8rem; white-space: pre; }
+.change .l-add { background: var(--add-bg); color: var(--add); }
+.change .l-del { background: var(--del-bg); color: var(--del); }
+.change .l-ctx { color: var(--ink-soft); }
+.shot { border: 1px solid var(--rule); border-radius: 5px; overflow: hidden; }
+.shot img { display: block; width: 100%; height: auto; max-height: 60vh; object-fit: contain; background: var(--surface-sunk); }
+figcaption {
+  font-family: var(--font-ui);
+  font-size: .78rem;
+  color: var(--ink-faint);
+  margin-top: .45rem;
+}
+
+/* ---- the lesson attached to a milestone ---- */
+.lesson {
+  margin: 1.3rem 0;
+  padding: .9rem 1.1rem;
+  border: 1px dashed var(--rule-strong);
+  border-radius: 5px;
+  background: color-mix(in oklab, var(--signal-soft) 40%, var(--surface));
+}
+.lesson b {
+  font-family: var(--font-ui);
+  display: block;
+  font-size: .88rem;
+  margin-bottom: .25rem;
+}
+.lesson span { font-size: 1rem; color: var(--ink-soft); }
+
+/* ---- how it's put together: the tree, the choices, and real source ---- */
+.tree {
+  margin: 1.1rem 0 1.4rem;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--surface);
+}
+.tree-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: .4rem 1rem;
+  align-items: baseline;
+  padding: .38rem .9rem;
+  font-family: var(--font-mono);
+  font-size: .76rem;
+}
+.tree-row + .tree-row { border-top: 1px solid var(--rule); }
+.tree-row.dir { background: var(--surface-sunk); color: var(--ink-soft); font-weight: 700; }
+.tree-name { overflow-x: auto; white-space: nowrap; }
+.tree-name .path { color: var(--ink-faint); }
+.tree-name b { color: var(--ink); font-weight: 700; }
+.tree-note {
+  font-family: var(--font-read);
+  font-size: .88rem;
+  color: var(--ink-soft);
+  grid-column: 1;
+  white-space: normal;
+}
+.tree-size { color: var(--ink-faint); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.tree-size .plus { color: var(--add); }
+.tree-size .minus { color: var(--del); }
+
+.decisions-list { list-style: none; margin: 1rem 0 0; padding: 0; display: flex; flex-direction: column; gap: .55rem; }
+.decisions-list li { padding-left: 1.3rem; position: relative; font-size: 1rem; }
+.decisions-list li::before { content: '◆'; position: absolute; left: 0; color: var(--signal); font-size: .7rem; top: .3rem; }
+
+/* Real source reads as code, not as a terminal: the phosphor green belongs to
+   the replays, where one hue and varying brightness is the whole point. Here
+   the colours carry meaning, so they have to differ from each other. */
+.source {
+  margin: 1.4rem 0;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--code-bg);
+}
+.source-bar {
+  display: flex;
+  align-items: baseline;
+  gap: .6rem;
+  padding: .45rem .85rem;
+  background: var(--code-bar);
+  border-bottom: 1px solid var(--rule);
+  font-family: var(--font-mono);
+  font-size: .73rem;
+  color: var(--ink-soft);
+}
+.source-bar .lines { margin-left: auto; color: var(--ink-faint); }
+.source pre {
+  margin: 0;
+  padding: .7rem 0 .9rem;
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: .74rem;
+  line-height: 1.62;
+  color: var(--code-ink);
+}
+.source .l { display: block; white-space: pre; padding: 0 .9rem; }
+.source .l-add { background: var(--add-bg); }
+.source .l-del { background: var(--del-bg); }
+.source .l-more { color: var(--ink-faint); padding-top: .3rem; }
+/* Syntax tokens. Restrained on purpose: comments, strings, numbers, keywords
+   and the name being defined. Highlighting everything reads as noise. */
+.t-com { color: var(--syn-comment); font-style: italic; }
+.t-str { color: var(--syn-string); }
+.t-num { color: var(--syn-number); }
+.t-key { color: var(--syn-keyword); font-weight: 600; }
+.t-def { color: var(--syn-def); font-weight: 600; }
+.t-mark { color: var(--ink-faint); }
+.source-note {
+  padding: .75rem .9rem;
+  border-top: 1px solid var(--rule);
+  background: var(--code-bar);
+  font-family: var(--font-read);
+  font-size: .94rem;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+/* ---- decisions, outcome, takeaways ---- */
+.closer { margin-top: 3.2rem; padding-top: 1.6rem; border-top: 2px solid var(--ink); }
+.glossary-note { color: var(--ink-faint); font-size: .9rem; }
+.approach { margin-top: 2.4rem; }
+.approach-list { padding-left: 1.4rem; margin: .8rem 0 0; }
+.approach-list li { margin: 0 0 1rem; }
+.approach-list li > b { display: block; margin-bottom: .2rem; }
+.approach-list p { margin: 0; }
+.approach-list .rejected { color: var(--ink-faint); font-style: italic; margin-top: .2rem; }
+.approach-note { color: var(--ink-faint); font-size: .9rem; margin-top: 1rem; }
+details.more { margin-top: 1rem; border-top: 1px dashed var(--rule); padding-top: .5rem; }
+details.more > summary, details.more-files > summary { cursor: pointer; color: var(--ink-faint); font-size: .9rem; list-style: none; }
+details.more > summary::before, details.more-files > summary::before { content: '▸ '; }
+details.more[open] > summary::before, details.more-files[open] > summary::before { content: '▾ '; }
+details.more-files > summary { font-size: 1rem; }
+.tools dl { margin: 1rem 0 0; }
+.tools dt { font-weight: 600; margin-top: .7rem; }
+.tools dd { margin: .1rem 0 0; }
+.tool-why { color: var(--ink-faint); }
+.stuck-row { margin-top: 1rem; }
+.stuck-row p { margin: .2rem 0 0; }
+.last-ask { font-style: italic; color: var(--ink-soft, var(--ink)); }
+.last-ask .eyebrow { display: block; font-style: normal; margin-bottom: .2rem; }
+.glossary dl { display: grid; grid-template-columns: max-content 1fr; gap: .35rem 1.2rem; margin: 1rem 0 0; }
+.glossary dt { font-weight: 600; }
+.glossary dd { margin: 0; }
+@media (max-width: 560px) { .glossary dl { grid-template-columns: 1fr; } .glossary dd { margin-bottom: .5rem; } }
+.decision {
+  margin: 0 0 1.1rem;
+  padding: .85rem 1.05rem;
+  border: 1px solid var(--rule);
+  border-radius: 5px;
+  background: var(--surface);
+}
+.decision .q { font-weight: 600; margin: 0 0 .45rem; font-size: 1.02rem; }
+.decision ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: .2rem; }
+.decision li { font-family: var(--font-ui); font-size: .84rem; color: var(--ink-faint); padding-left: 1.2rem; position: relative; }
+.decision li.is-chosen { color: var(--ink); font-weight: 600; }
+.decision li::before { content: '○'; position: absolute; left: 0; }
+.decision li.is-chosen::before { content: '●'; color: var(--signal); }
+
+.takeaways { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 1rem; }
+.takeaways li { padding-left: 1.6rem; position: relative; }
+.takeaways li::before {
+  content: counter(t, decimal-leading-zero);
+  counter-increment: t;
+  position: absolute;
+  left: 0;
+  top: .18rem;
+  font-family: var(--font-mono);
+  font-size: .78rem;
+  color: var(--signal);
+  font-weight: 700;
+}
+.takeaways { counter-reset: t; }
+.takeaways b { font-family: var(--font-ui); display: block; font-size: .95rem; }
+.takeaways span { color: var(--ink-soft); font-size: 1rem; }
+
+.shipped { list-style: none; margin: .6rem 0 0; padding: 0; }
+.shipped li {
+  font-family: var(--font-ui);
+  font-size: .88rem;
+  padding-left: 1.1rem;
+  position: relative;
+  color: var(--ink-soft);
+}
+.shipped li::before { content: '→'; position: absolute; left: 0; color: var(--phase-deliver); }
+
+.colophon {
+  margin-top: 3rem;
+  padding-top: 1.2rem;
+  border-top: 1px solid var(--rule);
+  font-family: var(--font-ui);
+  font-size: .78rem;
+  color: var(--ink-faint);
+}
+.colophon p { margin: 0 0 .4rem; }
+@media (max-width: 640px) { body { font-size: 17px; } .wrap { padding: 2.2rem 1.15rem 4rem; } }
+/* learn mode */
+.predict{border-left:3px solid var(--signal,#d2481c);padding:.4rem .8rem;margin:.6rem 0 1rem;background:var(--surface-sunk,#f3f1ec)}
+.predict .eyebrow,.try-it .eyebrow{display:block;margin-bottom:.2rem}
+.technique{font-size:.9em;color:var(--ink-soft,#555);font-style:italic}
+.try-it{border:1px dashed var(--rule-strong,#bbb);border-radius:6px;padding:.6rem .9rem;margin:1rem 0}
+.try-it p{margin:.2rem 0 0}
+</style>
+</head>
+<body>
+<article class="wrap" id="app">__ARTICLE_TEXT__</article>
+<script type="application/json" id="article-data">__ARTICLE_JSON__</script>
+<script>
+(function () {
+  'use strict';
+  var a = JSON.parse(document.getElementById('article-data').textContent);
+  var app = document.getElementById('app');
+  // The words are in the file for search engines and readers without script;
+  // the page below is built from the data, so they make way for it.
+  app.textContent = '';
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+  function add(parent, node) { parent.appendChild(node); return node; }
+  function plural(n, word) { return n + ' ' + word + (n === 1 ? '' : 's'); }
+  // "claude-fable-5-1" is an identifier; a byline wants a name. Anything that
+  // does not fit the pattern is shown as recorded.
+  function modelName(id) {
+    var m = /^claude-([a-z]+)-(\d+)(?:-(\d+))?/.exec(id || '');
+    if (!m) return id;
+    return 'Claude ' + m[1].charAt(0).toUpperCase() + m[1].slice(1) + ' ' + m[2] + (m[3] ? '.' + m[3] : '');
+  }
+  function shortPath(p) {
+    var parts = String(p || '').split('/');
+    return parts.length > 3 ? '…/' + parts.slice(-2).join('/') : p;
+  }
+
+  // ---- masthead ----
+  add(app, el('div', 'eyebrow', a.context.project + ' · ' + a.readingMinutes + ' min read'));
+  add(app, el('h1', null, a.title));
+  add(app, el('p', 'standfirst', a.standfirst));
+  var by = add(app, el('div', 'byline'));
+  var many = (a.sources || []).length > 1;
+  add(by, el('span', null, many
+    ? 'Reconstructed from ' + a.sources.length + ' Claude Code sessions'
+    : 'Reconstructed from a Claude Code session'));
+  add(by, el('span', null, a.context.span));
+  add(by, el('span', null, a.session.models.map(modelName).join(', ')));
+  // Part of a session is said, never hidden: which chapters, out of how many.
+  if (a.scope) add(by, el('span', 'scope', a.scope.chapters === 1
+    ? 'chapter ' + a.scope.fromChapter + ' of ' + a.scope.of
+    : 'chapters ' + a.scope.fromChapter + '\u2013' + a.scope.toChapter + ' of ' + a.scope.of));
+  if (a.session.stillOpen) add(by, el('span', 'live', 'still being written'));
+
+  // ---- the situation ----
+  var sit = add(app, el('section', 'situation'));
+  add(sit, el('h2', null, 'The ask'));
+  add(sit, el('p', null, a.context.situation ||
+    ('The project is ' + a.context.kind + ', called ' + a.context.project + '. ' +
+     'The work below happened ' + a.context.span + '. ' + a.context.framing)
+  ));
+  if (a.context.trigger) {
+    var trig = add(sit, el('blockquote', 'trigger'));
+    add(trig, el('cite', null, 'It started with ' + a.context.opening));
+    add(trig, document.createTextNode(a.context.trigger));
+  }
+  if (many) {
+    var srcs = add(sit, el('details', 'sources'));
+    add(srcs, el('summary', null, 'The ' + a.sources.length + ' sessions this was built from'));
+    var sl = add(srcs, el('ol', 'source-list'));
+    a.sources.forEach(function (src) {
+      var li = add(sl, el('li'));
+      add(li, el('span', 'source-date', new Date(src.startedAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })));
+      add(li, el('span', null, src.title));
+    });
+  }
+
+
+  // ---- how it was approached ----
+  // The overview a learner asked for: the decisions and their reasons, before
+  // any step is shown. Offline these are the assistant's own explaining
+  // sentences, selected; written, they are the model's account of the same.
+  if (a.approach && a.approach.length) {
+    var ap = add(app, el('section', 'approach'));
+    add(ap, el('h2', null, 'How it was approached'));
+    var ol = add(ap, el('ol', 'approach-list'));
+    a.approach.forEach(function (st) {
+      var li = add(ol, el('li'));
+      add(li, el('b', null, st.step));
+      if (st.why) add(li, el('p', null, st.why));
+      if (st.rejected) add(li, el('p', 'rejected', 'Not taken: ' + st.rejected));
+    });
+  }
+
+  // ---- learn: how the problem was broken down ----
+  if (a.decomposition && a.decomposition.length) {
+    var dc = add(app, el('section', 'approach decomposition'));
+    add(dc, el('h2', null, 'How the problem was broken down'));
+    var dol = add(dc, el('ol', 'approach-list'));
+    a.decomposition.forEach(function (d) {
+      var li = add(dol, el('li'));
+      add(li, el('b', null, d.subproblem));
+      add(li, el('p', null, d.whyFirst + (d.seenIn ? ' (milestone ' + String(d.seenIn).padStart(2, '0') + ')' : '')));
+    });
+  }
+
+  /** One command as it reads when finished: goal, command, output, plain. */
+  function buildLine(parent, c) {
+    var line = add(parent, el('div', 'tline' + (c.failed ? ' failed' : '')));
+    if (c.took) add(line, el('span', 'took', c.took));
+    if (c.goal) add(line, el('span', 'goal', c.goal));
+    var plain = (c.plain && c.plain !== c.goal) ? add(line, el('span', 'plain', c.plain)) : null;
+    // How it came out, in one line: the last thing printed, which is where a
+    // test run or a scan states its verdict. A reader who never opens the
+    // terminal still sees whether the step worked.
+    var outcome = lastLineOf(c.output);
+    if (outcome) add(line, el('span', 'outcome', (c.failed ? '\u2717 ' : '\u2192 ') + outcome));
+    else if (c.failed) add(line, el('span', 'outcome', '\u2717 this failed'));
+    // The terminal is built now and attached only when the reader asks for it,
+    // so the default page carries no raw command text at all.
+    var pre = el('pre');
+    var cmd = add(pre, el('span', 'cmd'));
+    cmd.appendChild(el('span', 'p', '$ '));
+    var text = document.createTextNode(c.command);
+    cmd.appendChild(text);
+    var out = null;
+    if (c.output) {
+      pre.appendChild(document.createTextNode('\n'));
+      out = add(pre, el('span', 'out', c.output));
+    }
+    return { line: line, cmdText: text, out: out, plain: plain, pre: pre };
+  }
+
+  /** The last line of an output worth reading as its result. */
+  function lastLineOf(output) {
+    if (!output) return '';
+    var lines = output.split('\n').map(function (l) { return l.trim(); })
+      .filter(function (l) { return l && !/^\u2026 \d+ more lines? \u2026$/.test(l) && l !== '\u2026'; });
+    var last = lines[lines.length - 1] || '';
+    return last.length > 140 ? last.slice(0, 137) + '\u2026' : last;
+  }
+
+  var TERMINAL_KEY = 'aiexplainer-article-terminal';
+  function terminalWanted() {
+    try { return localStorage.getItem(TERMINAL_KEY) === 'on'; } catch (err) { return false; }
+  }
+  function rememberTerminal(on) {
+    try { localStorage.setItem(TERMINAL_KEY, on ? 'on' : 'off'); } catch (err) { /* ignore */ }
+  }
+
+  /**
+   * Type the commands out in place.
+   *
+   * The block is readable without pressing anything — the finished transcript
+   * is what renders by default, so a reader who is skimming loses nothing.
+   * Playing rewinds it and types it back, on the same timing as the terminal
+   * replay: real durations, invented keystrokes.
+   */
+  function wireReplay(button, tr, rows, commands, before) {
+    var timers = [];
+    var playing = false;
+
+    function clearTimers() { timers.forEach(clearTimeout); timers = []; }
+    function later(fn, ms) { timers.push(setTimeout(fn, ms)); }
+
+    function rest() {
+      clearTimers();
+      playing = false;
+      tr.style.height = '';
+      tr.classList.remove('playing');
+      button.textContent = '▶  Watch it type';
+      rows.forEach(function (r, i) {
+        r.line.hidden = false;
+        r.line.classList.remove('now');
+        r.cmdText.nodeValue = commands[i].command;
+        if (r.out) r.out.hidden = false;
+      });
+      tr.scrollTop = 0;
+    }
+
+    function play() {
+      clearTimers();
+      if (before) before();
+      // Lock the window to the height it has when full, so lines arriving one
+      // at a time never resize the block or shift the page under the reader.
+      tr.style.height = tr.clientHeight + 'px';
+      playing = true;
+      tr.classList.add('playing');
+      button.textContent = '■  Stop';
+      rows.forEach(function (r) {
+        r.line.hidden = true;
+        r.line.classList.remove('now');
+        r.cmdText.nodeValue = '';
+        if (r.out) r.out.hidden = true;
+      });
+
+      var t = 120;
+      rows.forEach(function (r, i) {
+        var c = commands[i];
+        var typeMs = Math.min(2600, Math.max(320, (c.typeMs || c.command.length * 22)));
+        var waitMs = Math.min(1800, Math.max(150, c.waitMs || 400));
+
+        later(function () {
+          r.line.hidden = false;
+          rows.forEach(function (o) { o.line.classList.remove('now'); });
+          r.line.classList.add('now');
+          r.cmdText.nodeValue = '';
+          r.line.appendChild(cursorInto(r));
+          // Keep the active command in view without scrolling the page.
+          tr.scrollTop = Math.max(0, r.line.offsetTop - 6);
+        }, t);
+
+        // A growing slice on a fixed tick, rather than a timer per character.
+        var TICK = 34;
+        var ticks = Math.max(1, Math.round(typeMs / TICK));
+        for (var k = 1; k <= ticks; k++) {
+          (function (k) {
+            later(function () {
+              r.cmdText.nodeValue = c.command.slice(0, Math.ceil((c.command.length * k) / ticks));
+            }, t + k * TICK);
+          })(k);
+        }
+        t += typeMs + 140;
+
+        later(function () {
+          dropCursor(r);
+          if (r.out) r.out.hidden = false;
+          tr.scrollTop = Math.max(0, r.line.offsetTop - 6);
+        }, t + waitMs);
+        t += waitMs + 420;
+      });
+
+      later(function () {
+        rows.forEach(function (o) { o.line.classList.remove('now'); });
+        tr.classList.remove('playing');
+        tr.style.height = '';
+        playing = false;
+        button.textContent = '↻  Watch again';
+      }, t);
+    }
+
+    function cursorInto(r) {
+      var cur = el('span', 'tcursor');
+      r.pre.appendChild(cur);
+      r._cursor = cur;
+      return document.createComment('');
+    }
+    function dropCursor(r) {
+      if (r._cursor && r._cursor.parentNode) r._cursor.parentNode.removeChild(r._cursor);
+      r._cursor = null;
+    }
+
+    button.addEventListener('click', function () {
+      if (playing) { rest(); return; }
+      play();
+    });
+  }
+
+  // ---- milestones ----
+  a.sections.forEach(function (s) {
+    var part = add(app, el('section', 'part'));
+    var head = add(part, el('div', 'part-head'));
+    add(head, el('span', 'part-num', String(s.number).padStart(2, '0')));
+    add(head, el('span', 'part-phase phase-' + s.phase, s.phase));
+    add(part, el('h3', null, s.heading));
+    if (s.predict) {
+      var pq = add(part, el('p', 'predict'));
+      add(pq, el('span', 'eyebrow', 'Before you read on'));
+      add(pq, document.createTextNode(' ' + s.predict));
+    }
+    // Everything that is a record rather than an explanation goes in here.
+    var more = el('details', 'more');
+    // An engineer reads the record itself: deep mode shows it open.
+    if (a.mode === 'deep') more.open = true;
+    if (s.bridge) add(more, el('div', 'bridge', 'Before this: ' + s.bridge.charAt(0).toLowerCase() + s.bridge.slice(1)));
+
+    if (s.ask) {
+      var ask = add(more, el('blockquote', 'ask'));
+      add(ask, el('cite', null, 'You asked'));
+      add(ask, document.createTextNode(s.ask));
+    }
+
+    if (s.aiSummary) {
+      add(part, el('p', 'lede', s.aiSummary));
+      var pull = s.quote || s.narrative[0];
+      if (pull) {
+        var own = add(part, el('blockquote', 'own-words'));
+        add(own, el('cite', null, 'In its own words'));
+        add(own, document.createTextNode(pull));
+      }
+    } else {
+      s.narrative.forEach(function (p) { add(part, el('p', null, p)); });
+    }
+
+    if (s.image && s.image.data) {
+      var fig = add(part, el('figure'));
+      var box = add(fig, el('div', 'shot'));
+      var img = el('img');
+      img.src = 'data:' + s.image.mediaType + ';base64,' + s.image.data;
+      img.alt = 'Screenshot taken during this step';
+      img.loading = 'lazy';
+      box.appendChild(img);
+      if (!app._captioned) { add(fig, el('figcaption', null, 'Checked against the running app.')); app._captioned = true; }
+    }
+    if (s.technique) add(part, el('p', 'technique', 'Technique: ' + s.technique));
+    if (s.tryIt) {
+      var ti = add(part, el('div', 'try-it'));
+      add(ti, el('span', 'eyebrow', 'Try it yourself'));
+      add(ti, el('p', null, s.tryIt));
+    }
+
+    var hasLookups = s.lookups && s.lookups.length;
+    if (s.howItWorked || (s.keyCommands && s.keyCommands.length) || hasLookups) {
+      var meth = add(more, el('div', 'method'));
+      if (s.howItWorked) {
+        var note = add(meth, el('div', 'method-note'));
+        add(note, el('span', 'eyebrow', 'How it was done'));
+        add(note, document.createTextNode(s.howItWorked));
+      }
+      if (s.keyCommands && s.keyCommands.length) {
+        var head = add(meth, el('div', 'method-head'));
+        add(head, el('span', 'eyebrow', 'The work behind it'));
+        var showTerm = add(head, el('button', 'replay show-term', 'Show the terminal'));
+        var replay = add(head, el('button', 'replay', '▶  Watch it type'));
+
+        var tr = add(meth, el('div', 'transcript plain'));
+        var rows = s.keyCommands.map(function (c) { return buildLine(tr, c); });
+        var foot = add(meth, el('div', 'method-foot',
+          'What each step set out to do, how, and how it came out. ' +
+          'The terminal shows the real commands and output, shortened.'));
+
+        var termOn = false;
+        function setTerminal(on, remember) {
+          termOn = on;
+          rows.forEach(function (r) {
+            if (on && !r.pre.parentNode) r.line.appendChild(r.pre);
+            else if (!on && r.pre.parentNode) r.pre.parentNode.removeChild(r.pre);
+          });
+          tr.classList.toggle('plain', !on);
+          // For a reader the step list itself is folded away: five rounds of a
+          // non-programmer reading these pages called even the plain rows
+          // noise. The model's paragraph above says how it was done; the rows
+          // are one press away, and the replay opens them.
+          tr.hidden = !on;
+          foot.hidden = !on;
+          showTerm.textContent = on ? 'Hide the steps' : 'Show the ' + plural(s.keyCommands.length, 'step') + ' it ran';
+          foot.textContent = on
+            ? 'Real commands and output from the session, shortened. The full run is in the terminal replay.'
+            : 'What each step set out to do, how, and how it came out. The terminal shows the real commands and output, shortened.';
+          if (remember) rememberTerminal(on);
+        }
+        showTerm.addEventListener('click', function () { setTerminal(!termOn, true); });
+        setTerminal(terminalWanted(), false);
+
+        wireReplay(replay, tr, rows, s.keyCommands, function () { if (!termOn) setTerminal(true, false); });
+      }
+      // Questions put to the web or a connected service. Not commands, but
+      // part of how the step was done, so they belong in the same panel.
+      if (hasLookups) {
+        var lh = add(meth, el('div', 'method-head'));
+        add(lh, el('span', 'eyebrow', plural(s.lookups.length, 'lookup') + ' outside the project'));
+        var ll = add(meth, el('ul', 'lookups'));
+        s.lookups.forEach(function (l) {
+          var li = add(ll, el('li'));
+          var what = l.what.charAt(0).toUpperCase() + l.what.slice(1);
+          add(li, el('span', 'lookup-what', l.service === 'the web' ? what + ' on the web' : 'Asked ' + l.service + ' to ' + l.what));
+          if (l.answer) add(li, el('span', 'lookup-answer', l.answer));
+        });
+      }
+    }
+
+    if (s.codeExplained || (s.codeFiles && s.codeFiles.length)) {
+      var cp = add(more, el('div', 'code-panel'));
+      if (s.codeExplained) {
+        var cn = add(cp, el('div', 'code-note'));
+        add(cn, el('span', 'eyebrow', 'What the code does'));
+        add(cn, document.createTextNode(s.codeExplained));
+      }
+      if (s.codeFiles && s.codeFiles.length) {
+        var cf = add(cp, el('div', 'code-files'));
+        s.codeFiles.slice(0, 8).forEach(function (f) {
+          var chip = add(cf, el('span', 'code-file'));
+          chip.appendChild(el('b', null, f.file));
+          chip.appendChild(document.createTextNode(' '));
+          chip.appendChild(el('span', 'plus', '+' + f.added));
+          if (f.removed) {
+            chip.appendChild(document.createTextNode(' '));
+            chip.appendChild(el('span', 'minus', '−' + f.removed));
+          }
+        });
+      }
+      part._codePanel = cp;
+    }
+
+    if (s.change) {
+      var f2 = add(part._codePanel || more, el('details', 'change-fold'));
+      var sum = add(f2, el('summary', null, 'See the change at the centre of this step'));
+      sum.appendChild(el('span', 'fold-meta', ' ' + shortPath(s.change.filePath) + '  +' + s.change.added + ' −' + s.change.removed));
+      var ch = add(f2, el('div', 'change'));
+      var ch1 = add(ch, el('div', 'change-head'));
+      add(ch1, el('span', 'change-path', shortPath(s.change.filePath)));
+      var cnt = add(ch1, el('span', 'change-count'));
+      cnt.appendChild(el('span', 'plus', '+' + s.change.added));
+      cnt.appendChild(document.createTextNode(' '));
+      cnt.appendChild(el('span', 'minus', '−' + s.change.removed));
+      if (s.change.hunk) {
+        var pre = add(ch, el('pre'));
+        s.change.hunk.lines.forEach(function (line) {
+          var cls = line.charAt(0) === '+' ? 'l l-add' : line.charAt(0) === '-' ? 'l l-del' : 'l l-ctx';
+          pre.appendChild(el('span', cls, line || ' '));
+        });
+        if (s.change.hunkTruncated) {
+          pre.appendChild(el('span', 'l l-ctx', '  … ' + plural(s.change.hunkTruncated, 'more line')));
+        }
+      }
+    }
+
+    if (s.finding && !s.aiSummary) {
+      var fin = add(more, el('div', 'finding'));
+      add(fin, el('span', 'eyebrow', 'What was true afterwards'));
+      add(fin, document.createTextNode(s.finding));
+    }
+
+    if (s.whyItMattered) {
+      var w = add(part, el('div', 'lesson'));
+      add(w, el('b', null, 'Why it mattered'));
+      add(w, el('span', null, s.whyItMattered));
+    } else {
+      // A habit's sentence is fixed, so it reads once; a second moment showing
+      // the same habit gets the label alone, and the closing section lists them.
+      (s.moments || []).forEach(function (m) {
+        var l = add(part, el('div', 'lesson'));
+        add(l, el('b', null, m.label));
+        if (!app._habitShown) app._habitShown = {};
+        if (!app._habitShown[m.label]) {
+          add(l, el('span', null, m.lesson));
+          app._habitShown[m.label] = true;
+        }
+      });
+    }
+
+    if (more.children.length) {
+      var sum = el('summary', null, 'Show the details of this step');
+      more.insertBefore(sum, more.firstChild);
+      add(part, more);
+    }
+  });
+
+  // ---- the tools it reached for ----
+  if (a.tools && a.tools.length) {
+    var tl = add(app, el('section', 'closer tools'));
+    add(tl, el('h2', null, 'The tools it reached for'));
+    add(tl, el('p', 'glossary-note', a.engine === 'heuristic'
+      ? 'Each explained once by what it is for. These are general descriptions of the tools, matched to what actually ran.'
+      : 'Each explained once by what it is for, and why it fit here.'));
+    var tdl = add(tl, el('dl'));
+    a.tools.forEach(function (t) {
+      add(tdl, el('dt', null, t.name));
+      var dd = add(tdl, el('dd'));
+      add(dd, document.createTextNode(t.what.charAt(0).toUpperCase() + t.what.slice(1).replace(/\.?$/, '.')));
+      if (t.why) add(dd, el('span', 'tool-why', ' ' + t.why));
+    });
+  }
+
+  // ---- where it got stuck ----
+  if (a.stuck && a.stuck.length) {
+    var sk = add(app, el('section', 'closer stuck'));
+    add(sk, el('h2', null, 'Where it got stuck, and what it did'));
+    a.stuck.forEach(function (x) {
+      var row = add(sk, el('div', 'stuck-row'));
+      add(row, el('b', null, x.problem));
+      add(row, el('p', null, x.response + (x.ended ? ' ' + x.ended : '')));
+    });
+  }
+
+  /**
+   * A small syntax highlighter.
+   *
+   * Deliberately not a CDN library: the article is one self-contained file that
+   * has to open from disk years from now, and a few hundred bytes of tokeniser
+   * beats a network dependency for that. It is restrained by design — comments,
+   * strings, numbers, keywords and the name being defined — because colouring
+   * every token reads as noise rather than structure.
+   */
+  var KEYWORDS = {
+    gd: ('extends|const|var|func|signal|enum|class_name|if|elif|else|for|while|match|return|break|continue|pass|' +
+         'and|or|not|in|is|as|null|true|false|self|void|static|await|preload|yield|super|breakpoint|assert'),
+    py: ('import|from|def|class|return|if|elif|else|for|while|in|is|not|and|or|None|True|False|with|as|try|' +
+         'except|finally|raise|lambda|pass|break|continue|global|nonlocal|yield|assert|del|async|await'),
+    js: ('const|let|var|function|return|if|else|for|while|switch|case|break|continue|new|typeof|instanceof|' +
+         'class|extends|import|export|from|default|null|undefined|true|false|this|async|await|try|catch|throw')
+  };
+
+  function langOf(file) {
+    var ext = (file || '').split('.').pop().toLowerCase();
+    if (ext === 'gd') return 'gd';
+    if (ext === 'py') return 'py';
+    if (ext === 'js' || ext === 'ts' || ext === 'mjs') return 'js';
+    if (ext === 'tscn' || ext === 'godot' || ext === 'cfg' || ext === 'ini' || ext === 'toml') return 'gd';
+    return null;
+  }
+
+  /** Split one line into {text, cls} tokens. */
+  function tokenize(line, lang) {
+    var out = [];
+    var comment = lang === 'js' ? '//' : '#';
+    var i = 0;
+    var plain = '';
+
+    function flushPlain() {
+      if (!plain) return;
+      // Keywords and numbers only exist outside strings and comments, so this
+      // runs on the leftovers rather than on the whole line.
+      var re = new RegExp('(\\b(?:' + KEYWORDS[lang] + ')\\b)|(\\b\\d+(?:\\.\\d+)?\\b)', 'g');
+      var last = 0, m;
+      while ((m = re.exec(plain))) {
+        if (m.index > last) out.push({ text: plain.slice(last, m.index) });
+        out.push({ text: m[0], cls: m[1] ? 't-key' : 't-num' });
+        last = m.index + m[0].length;
+      }
+      if (last < plain.length) out.push({ text: plain.slice(last) });
+      plain = '';
+    }
+
+    while (i < line.length) {
+      var ch = line[i];
+      if (line.startsWith(comment, i)) {
+        flushPlain();
+        out.push({ text: line.slice(i), cls: 't-com' });
+        // Break rather than return: the definition pass below still has to run,
+        // or a line with a trailing comment loses its highlighted name.
+        i = line.length;
+        break;
+      }
+      if (ch === '"' || ch === "'") {
+        flushPlain();
+        var j = i + 1;
+        while (j < line.length && line[j] !== ch) {
+          if (line[j] === '\\') j++;
+          j++;
+        }
+        out.push({ text: line.slice(i, Math.min(j + 1, line.length)), cls: 't-str' });
+        i = j + 1;
+        continue;
+      }
+      plain += ch;
+      i++;
+    }
+    flushPlain();
+
+    // The name right after a definition keyword is the thing being introduced.
+    for (var k = 0; k < out.length - 1; k++) {
+      if (out[k].cls !== 't-key') continue;
+      if (!/^(func|def|class|class_name|const|var|signal|enum|function)$/.test(out[k].text)) continue;
+      var next = out[k + 1];
+      if (next.cls) continue;
+      var m2 = next.text.match(/^(\s+)([A-Za-z_][A-Za-z0-9_]*)/);
+      if (!m2) continue;
+      out.splice(k + 1, 1,
+        { text: m2[1] },
+        { text: m2[2], cls: 't-def' },
+        { text: next.text.slice(m2[0].length) });
+      k += 2;
+    }
+    return out;
+  }
+
+  /** Render one source line into `pre`, keeping any diff marker intact. */
+  function renderSourceLine(pre, line, lang) {
+    var marker = /^[+-]/.test(line) ? line[0] : '';
+    var body = marker ? line.slice(1) : line;
+    var cls = marker === '+' ? 'l l-add' : marker === '-' ? 'l l-del' : 'l';
+    var row = el('span', cls);
+    if (marker) row.appendChild(el('span', 't-mark', marker));
+    if (!lang) {
+      row.appendChild(document.createTextNode(body || ' '));
+    } else {
+      tokenize(body, lang).forEach(function (t) {
+        row.appendChild(t.cls ? el('span', t.cls, t.text) : document.createTextNode(t.text));
+      });
+      if (!body) row.appendChild(document.createTextNode(' '));
+    }
+    pre.appendChild(row);
+  }
+
+  // ---- how it's put together ----
+  if (a.structure && a.structure.files.length) {
+    var st = a.structure;
+    var stFold = add(app, el('details', 'closer more-files'));
+    add(stFold, el('summary', null, 'Show the files it built'));
+    var sec = add(stFold, el('section'));
+    add(sec, el('h2', null, "How it's put together"));
+    if (st.overview) add(sec, el('p', null, st.overview));
+
+    var tree = add(sec, el('div', 'tree'));
+    var lastDir = null;
+    st.files.slice().sort(function (x, y) {
+      return x.path.localeCompare(y.path);
+    }).forEach(function (f) {
+      var cut = f.path.lastIndexOf('/');
+      var dir = cut < 0 ? '' : f.path.slice(0, cut + 1);
+      var name = cut < 0 ? f.path : f.path.slice(cut + 1);
+      if (dir !== lastDir) {
+        lastDir = dir;
+        var head = add(tree, el('div', 'tree-row dir'));
+        add(head, el('span', 'tree-name', dir || './'));
+        add(head, el('span'));
+      }
+      var row = add(tree, el('div', 'tree-row'));
+      var nm = add(row, el('span', 'tree-name'));
+      nm.appendChild(el('b', null, name));
+      var size = add(row, el('span', 'tree-size'));
+      size.appendChild(el('span', 'plus', '+' + f.added));
+      if (f.removed) {
+        size.appendChild(document.createTextNode(' '));
+        size.appendChild(el('span', 'minus', '−' + f.removed));
+      }
+      if (f.note) add(row, el('span', 'tree-note', f.note));
+    });
+
+    if (st.highlight) {
+      var src = add(sec, el('div', 'source'));
+      var bar = add(src, el('div', 'source-bar'));
+      add(bar, el('span', null, st.highlight.file));
+      add(bar, el('span', 'lines', plural(st.highlight.lines.length, 'line') + ' shown'));
+      var pre = add(src, el('pre'));
+      var lang = langOf(st.highlight.file);
+      st.highlight.lines.forEach(function (line) { renderSourceLine(pre, line, lang); });
+      if (st.highlight.truncated) {
+        pre.appendChild(el('span', 'l l-more', '… ' + plural(st.highlight.truncated, 'more line')));
+      }
+      if (st.highlight.note) add(src, el('div', 'source-note', st.highlight.note));
+    }
+
+    if (st.decisions && st.decisions.length) {
+      add(sec, el('div', 'eyebrow', 'Choices it made'));
+      var dl = add(sec, el('ul', 'decisions-list'));
+      st.decisions.forEach(function (d) { add(dl, el('li', null, d)); });
+    }
+  }
+
+  // ---- decisions ----
+  if (a.decisions.length || a.routineDecisions) {
+    var dec = add(app, el('section', 'closer'));
+    add(dec, el('h2', null, 'Where it stopped and asked'));
+    if (a.decisions.length) add(dec, el('p', null,
+      'Some questions are matters of taste rather than fact. Guessing at those wastes ' +
+      'everything built on top of the guess, so they came back to you.'
+    ));
+    if (a.routineDecisions) add(dec, el('p', 'glossary-note',
+      'It also asked before committing, pushing or deploying ' + plural(a.routineDecisions, 'time') +
+      '. Those are permission checks, not choices, and are not listed here.'));
+    a.decisions.forEach(function (d) {
+      var box = add(dec, el('div', 'decision'));
+      add(box, el('p', 'q', d.oneLine || d.question));
+
+      // The reader gets to weigh the options before seeing which one was taken.
+      var ul = add(box, el('ul', 'options-blind'));
+      var matched = false;
+      d.options.forEach(function (o) {
+        var hit = o === d.chosen;
+        matched = matched || hit;
+        var li = add(ul, el('li', null, o));
+        li.dataset.chosen = hit ? '1' : '';
+      });
+      if (d.chosen && !matched) {
+        var own = d.chosen.length > 160 ? d.chosen.slice(0, 157) + '…' : d.chosen;
+        var li2 = add(ul, el('li', null, 'A different answer, in your own words: ' + own));
+        li2.dataset.chosen = '1';
+      }
+
+      var btn = add(box, el('button', 'reveal', 'What would you have picked? Reveal the choice'));
+      var note = el('p', 'consequence');
+      if (d.consequence) note.textContent = d.consequence;
+      btn.addEventListener('click', function () {
+        ul.classList.remove('options-blind');
+        ul.querySelectorAll('li').forEach(function (li) {
+          if (li.dataset.chosen) li.className = 'is-chosen';
+        });
+        btn.remove();
+        if (d.consequence) box.appendChild(note);
+      });
+    });
+  }
+
+  // ---- outcome ----
+  var out = add(app, el('section', 'closer'));
+  add(out, el('h2', null, 'What came out of it'));
+  // The person's last request, verbatim. The closing paragraph answers it,
+  // and a reader who has not seen it meets names from nowhere.
+  if (a.context.lastAsk) {
+    var la = add(out, el('p', 'last-ask'));
+    add(la, el('span', 'eyebrow', 'The last thing asked'));
+    add(la, document.createTextNode(a.context.lastAsk));
+  }
+  if (a.outcome.closing) add(out, el('p', null, a.outcome.closing));
+  if (a.outcome.shellWrites) {
+    add(out, el('p', null,
+      plural(a.outcome.shellWrites, 'file') + ' ' + (a.outcome.shellWrites === 1 ? 'was' : 'were') +
+      ' written straight from the shell' +
+      (a.outcome.filesChanged > 0 ? ', besides ' + plural(a.outcome.linesChanged, 'line') + ' changed in ' + plural(a.outcome.filesChanged, 'file') + ' through the editor' : '') +
+      '. The line counts on this page only see the editor, so they understate the work.'
+    ));
+  } else if (a.outcome.filesChanged > 0) {
+    add(out, el('p', null,
+      plural(a.outcome.linesChanged, 'line') + ' changed across ' + plural(a.outcome.filesChanged, 'file') +
+      '. For a problem that arrived as a sentence or two of plain English, ' +
+      'most of the work was not typing.'
+    ));
+  }
+  if (a.outcome.shipped.length) {
+    var ul2 = add(out, el('ul', 'shipped'));
+    a.outcome.shipped.forEach(function (t) { add(ul2, el('li', null, t)); });
+  }
+
+  // What it actually looked like when the work stopped.
+  if (a.closingImage && a.closingImage.data) {
+    var endFig = add(out, el('figure', 'closing-shot'));
+    var endBox = add(endFig, el('div', 'shot'));
+    var endImg = el('img');
+    endImg.src = 'data:' + a.closingImage.mediaType + ';base64,' + a.closingImage.data;
+    endImg.alt = 'The project at the end of this session';
+    endImg.loading = 'lazy';
+    endBox.appendChild(endImg);
+    add(endFig, el('figcaption', null, 'Where it stood when the session ended.'));
+  }
+
+  // ---- takeaways ----
+  if ((a.lessons && a.lessons.length) || a.takeaways.length) {
+    var tk = add(app, el('section', 'closer'));
+    add(tk, el('h2', null, 'What to take away'));
+    add(tk, el('p', null,
+      'None of this is about the commands. These are the moves, and they work the ' +
+      'same whether the thing you are fixing is code or not.'
+    ));
+    var ul3 = add(tk, el('ul', 'takeaways'));
+    (a.lessons || []).forEach(function (t) {
+      var li = add(ul3, el('li'));
+      add(li, el('span', 'lesson-line', t.lesson));
+      var foot = add(li, el('span', 'lesson-foot'));
+      if (t.seenIn) {
+        var seen = add(foot, el('span', 'lesson-seen', 'Milestone ' + String(t.seenIn).padStart(2, '0')));
+        seen.title = 'Where this was on display';
+      }
+      if (t.withoutIt) add(foot, el('span', 'lesson-cost', 'Without it: ' + t.withoutIt));
+    });
+    if (!(a.lessons && a.lessons.length)) {
+      a.takeaways.forEach(function (t) {
+        var li = add(ul3, el('li'));
+        add(li, el('b', null, t.label));
+        add(li, el('span', null, t.lesson));
+      });
+    } else if (a.takeaways.length) {
+      var hb = add(tk, el('p', 'habits-line'));
+      add(hb, el('span', 'eyebrow', 'Habits on display'));
+      add(hb, document.createTextNode(' ' + a.takeaways.map(function (t) { return t.label.toLowerCase(); }).join(' · ')));
+    }
+  }
+
+  // ---- learn: questions for discussion ----
+  var asks = a.sections.filter(function (s) { return s.predict; });
+  if (asks.length) {
+    var qd = add(app, el('section', 'closer discussion'));
+    add(qd, el('h2', null, 'Questions for discussion'));
+    add(qd, el('p', 'glossary-note', 'Each is answered by the milestone it comes from; ask it before reading that part.'));
+    var qol = add(qd, el('ol'));
+    asks.forEach(function (s) { add(qol, el('li', null, s.predict + ' (milestone ' + String(s.number).padStart(2, '0') + ')')); });
+  }
+
+  // ---- words used here ----
+  if (a.glossary && a.glossary.length) {
+    var gl = add(app, el('section', 'closer glossary'));
+    add(gl, el('h2', null, 'Words used here'));
+    add(gl, el('p', 'glossary-note',
+      'Plain meanings of the technical words on this page. These are general definitions written by the model, not facts taken from the session.'));
+    var dl = add(gl, el('dl'));
+    a.glossary.forEach(function (g) {
+      add(dl, el('dt', null, g.term));
+      add(dl, el('dd', null, g.meaning));
+    });
+  }
+
+  var col = add(app, el('div', 'colophon'));
+  add(col, el('p', null,
+    'Built from a Claude Code session transcript. ' + a.redactionCount +
+    ' values were redacted before publishing (mode: ' + a.redactionMode + ').'
+  ));
+  if (a.session.stillOpen) {
+    add(col, el('p', null,
+      'The session was still being added to when this was built — ' +
+      'the last step recorded was ' + a.session.ageMinutes + ' minutes before. ' +
+      'Rebuild it to pick up whatever came next.'
+    ));
+  }
+  add(col, el('p', null,
+    'This is the short version: ' + plural(a.sections.length, 'milestone') + ' chosen from ' +
+    plural(a.totalChapters, 'exchange') +
+    (a.engine === 'heuristic' ? ', assembled without a model from the session\'s own words' : ', with the summaries written by Claude from the session\'s own words') +
+    '. Every step can be replayed in the playback view.'
+  ));
+})();
+</script>
+</body>
+</html>

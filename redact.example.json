@@ -1,0 +1,9 @@
+{
+  "_comment": "Copy to redact.json. These terms are replaced everywhere before any page is written or any text is sent to a model. Use it for names, companies, bundle ids and hostnames: identifiers no pattern can recognise as sensitive.",
+  "terms": [
+    "Your Name",
+    "Your Company",
+    "com.yourcompany.appid",
+    "internal-host.example.com"
+  ]
+}

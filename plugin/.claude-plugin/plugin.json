@@ -1,0 +1,10 @@
+{
+  "name": "makingof",
+  "description": "Every AI project deserves a making-of. Write up a session as a blog post checked against the record, a lesson for students, or an overview; keep a record from day one; keep sessions past the cleanup.",
+  "version": "0.1.0",
+  "author": { "name": "Rabah Shihab", "url": "https://github.com/rabahs" },
+  "homepage": "https://github.com/rabahs/makingof",
+  "repository": "https://github.com/rabahs/makingof",
+  "license": "MIT",
+  "keywords": ["making-of", "blog", "teaching", "session", "write-up"]
+}

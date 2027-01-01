@@ -1,0 +1,70 @@
+<!-- The primer: how Claude Code works, in the order a reader will meet it.
+     Spliced into a student page before the synopsis. Every sentence here is
+     about Claude Code, not about any session, which is what makes it safe to
+     write once and show everywhere. -->
+<section class="primer" id="primer">
+<details id="primerBox">
+<summary>
+  <span class="primer-eyebrow">Before you read</span>
+  <span class="primer-title">How Claude Code works, in the order you'll see it</span>
+  <span class="primer-hint">press <kbd>p</kbd> to open or close</span>
+</summary>
+<ol class="primer-list">
+  <li id="primer-session" data-kind="session">
+    <b>A session is a file.</b> Everything below was read from one JSONL file
+    Claude Code wrote as it went: your messages, the model's messages, every
+    tool call and every result, in order. Nothing here was recorded by watching
+    a screen.
+  </li>
+  <li id="primer-prompt" data-kind="prompt">
+    <b>Your message is a turn.</b> When you type something, it becomes a turn
+    in the conversation. The model answers with a turn of its own, and that
+    answer can contain two things: text, and tool calls.
+  </li>
+  <li id="primer-loop" data-kind="loop">
+    <b>The loop.</b> A tool call is the model asking for something to be done —
+    run this command, read this file, make this edit. Claude Code does it and
+    hands back the result as the next turn. The model reads the result and
+    answers again. That is the entire mechanism: text and tool calls out,
+    results in, until an answer arrives with no tool call in it.
+  </li>
+  <li id="primer-result" data-kind="result">
+    <b>A result is all the model knows.</b> It cannot see your screen or your
+    files. It knows exactly what a tool returned, and no more. Long output is
+    cut short before it is handed back. That is why it prints exit codes, reads
+    the first forty lines of a file, and reruns a command with its errors
+    captured: to get something into a result it can read.
+  </li>
+  <li id="primer-read-then-edit" data-kind="read-then-edit">
+    <b>Why it reads more than it writes.</b> A search returns file names and
+    line numbers, not code, so it reads the region next. An edit works by exact
+    text replacement — the call carries the text that is there now and the text
+    to put in its place, and fails if the first is not found — so it reads the
+    file first to get the exact bytes. Search, read, edit is the shape of most
+    changes.
+  </li>
+  <li id="primer-refused" data-kind="refused">
+    <b>Failures and refusals look alike and are not.</b> A command that runs
+    and fails returns what it printed. A command Claude Code refuses to run —
+    its permission layer said no — never ran at all; the refusal comes back as
+    the result. In both cases the model reads the text and decides what to do.
+    The page says which one happened.
+  </li>
+  <li id="primer-compaction" data-kind="compaction">
+    <b>Compaction.</b> A conversation has a size limit. When it is reached,
+    Claude Code replaces the earlier turns with a written summary and carries
+    on. From that point the model holds the summary, not the original results,
+    and may have to read things again that it once knew.
+  </li>
+  <li id="primer-delegated" data-kind="delegated">
+    <b>Sub-agents and questions.</b> A sub-agent is a separate model run with
+    its own conversation, given a task and returning a report; only the report
+    appears here. A question to you is a tool call whose result is your answer,
+    so nothing runs until you reply.
+  </li>
+</ol>
+<div class="primer-foot">
+  <button type="button" class="primer-dismiss" id="primerDismiss">Got it — don't open this by default</button>
+</div>
+</details>
+</section>

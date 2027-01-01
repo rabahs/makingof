@@ -1,0 +1,311 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__</title>
+<!-- Served locally by `makingof`. Same rules as the pages it lists: nothing
+     is loaded over the network; the theme tokens are the playback's own. -->
+<style>
+:root {
+  --paper:        #f6f4f0;
+  --surface:      #fffefc;
+  --surface-sunk: #eeebe5;
+  --ink:          #1b1a18;
+  --ink-soft:     #55524c;
+  --ink-faint:    #86827a;
+  --rule:         #ddd8cf;
+  --rule-strong:  #c6c0b4;
+
+  /* The one bold colour, spent only on the playhead and what is playing. */
+  --signal:       #d2481c;
+  --signal-soft:  #f2d9cf;
+
+  --phase-investigate: #43708f;
+  --phase-implement:   #3d7f5c;
+  --phase-verify:      #8a6d24;
+  --phase-deliver:     #6f5596;
+  --phase-discuss:     #6d6f76;
+
+  --add:      #2f6f4a;
+  --add-bg:   #e2f0e6;
+  --del:      #a33a2c;
+  --del-bg:   #f7e3df;
+  --danger:   #b23a26;
+
+  --shadow: 0 1px 2px rgba(24,20,14,.06), 0 8px 24px -12px rgba(24,20,14,.18);
+
+  --font-ui:     'Archivo', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-speech: 'Newsreader', ui-serif, Georgia, 'Times New Roman', serif;
+  --font-mono:   'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --rail-w: 19rem;
+  --bar-h: 4.25rem;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper:        #14161a;
+    --surface:      #1b1e24;
+    --surface-sunk: #101216;
+    --ink:          #e9e6e0;
+    --ink-soft:     #a8a49c;
+    --ink-faint:    #75726b;
+    --rule:         #2b2f36;
+    --rule-strong:  #3c414a;
+
+    --signal:       #ff6a33;
+    --signal-soft:  #43281d;
+
+    --phase-investigate: #7fb0d0;
+    --phase-implement:   #6fc396;
+    --phase-verify:      #d0ab55;
+    --phase-deliver:     #a992d6;
+    --phase-discuss:     #9a9da6;
+
+    --add:      #7fce9f;
+    --add-bg:   #16301f;
+    --del:      #f0907f;
+    --del-bg:   #34191a;
+    --danger:   #f0806c;
+
+    --shadow: 0 1px 2px rgba(0,0,0,.4), 0 10px 30px -14px rgba(0,0,0,.7);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper:        #14161a;
+  --surface:      #1b1e24;
+  --surface-sunk: #101216;
+  --ink:          #e9e6e0;
+  --ink-soft:     #a8a49c;
+  --ink-faint:    #75726b;
+  --rule:         #2b2f36;
+  --rule-strong:  #3c414a;
+
+  --signal:       #ff6a33;
+  --signal-soft:  #43281d;
+
+  --phase-investigate: #7fb0d0;
+  --phase-implement:   #6fc396;
+  --phase-verify:      #d0ab55;
+  --phase-deliver:     #a992d6;
+  --phase-discuss:     #9a9da6;
+
+  --add:      #7fce9f;
+  --add-bg:   #16301f;
+  --del:      #f0907f;
+  --del-bg:   #34191a;
+  --danger:   #f0806c;
+
+  --shadow: 0 1px 2px rgba(0,0,0,.4), 0 10px 30px -14px rgba(0,0,0,.7);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html,
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: 15px;
+  line-height: 1.5;
+}
+.wrap { max-width: 62rem; margin: 0 auto; padding: 2rem 1.5rem 6rem; }
+header { display: flex; flex-wrap: wrap; align-items: baseline; gap: .75rem 1.5rem; margin-bottom: 1.5rem; }
+header h1 { font-size: 1.15rem; font-weight: 700; margin: 0; letter-spacing: .01em; }
+header .sub { color: var(--ink-faint); font-size: .85rem; }
+header .sub code { font-family: var(--font-mono); font-size: .8rem; }
+.search { flex: 1 1 16rem; display: flex; }
+.search input {
+  width: 100%; padding: .5rem .75rem; border: 1px solid var(--rule-strong); border-radius: 6px;
+  background: var(--surface); color: var(--ink); font: inherit; font-size: .92rem;
+}
+.search input:focus { outline: 2px solid var(--signal); outline-offset: 1px; }
+
+.group { margin-top: 1.6rem; }
+.group-head {
+  display: flex; align-items: baseline; gap: .7rem; padding: 0 .25rem .45rem;
+  border-bottom: 1px solid var(--rule);
+}
+.group-head h2 { margin: 0; font-size: .95rem; font-weight: 700; }
+.group-head .meta { color: var(--ink-faint); font-size: .8rem; font-family: var(--font-mono); }
+.group-head .path { color: var(--ink-faint); font-size: .78rem; margin-left: auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 40%; }
+.group.now .group-head { border-bottom-color: var(--signal); }
+.group.now .group-head h2 { color: var(--signal); }
+
+.row {
+  display: grid; grid-template-columns: 1fr auto; gap: .2rem 1rem; align-items: center;
+  padding: .65rem .5rem; border-bottom: 1px solid var(--rule); text-decoration: none; color: inherit;
+}
+.row:hover { background: var(--surface); }
+/* Every cell placed explicitly: the grid places positioned items first, so an
+   actions cell with only a row set would claim column 1 before the title. */
+.row .title { grid-column: 1; grid-row: 1; font-weight: 600; font-size: .98rem; }
+.row .facts { grid-column: 1; grid-row: 2; color: var(--ink-faint); font-size: .8rem; font-family: var(--font-mono); display: flex; flex-wrap: wrap; gap: .25rem 1rem; }
+.row .actions { grid-column: 2; grid-row: 1 / span 2; display: flex; gap: .5rem; align-items: center; }
+.row .actions a, .row .actions button {
+  font: inherit; font-size: .8rem; padding: .3rem .6rem; border-radius: 5px; border: 1px solid var(--rule-strong);
+  background: var(--surface); color: var(--ink-soft); text-decoration: none; cursor: pointer; white-space: nowrap;
+}
+.row .actions a:hover, .row .actions button:hover { color: var(--ink); border-color: var(--ink-faint); }
+.row .actions button[disabled] { opacity: .5; cursor: default; }
+
+.badge {
+  display: inline-flex; align-items: center; gap: .35rem; font-family: var(--font-mono); font-size: .68rem;
+  letter-spacing: .08em; text-transform: uppercase; padding: .1rem .45rem; border-radius: 999px;
+  border: 1px solid var(--rule-strong); color: var(--ink-soft); vertical-align: middle; margin-left: .5rem;
+}
+.badge.live { color: var(--signal); border-color: var(--signal); }
+.badge.live::before { content: ''; width: .5em; height: .5em; border-radius: 50%; background: var(--signal); animation: pulse 1.4s ease-in-out infinite; }
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .25; } }
+@media (prefers-reduced-motion: reduce) { .badge.live::before { animation: none; } }
+.badge.archived { color: var(--ink-faint); }
+.badge.written { color: var(--ink); }
+
+.empty { padding: 3rem 1rem; text-align: center; color: var(--ink-faint); }
+.empty code { font-family: var(--font-mono); }
+.hidden { display: none !important; }
+footer { margin-top: 3rem; color: var(--ink-faint); font-size: .8rem; line-height: 1.6; }
+footer code { font-family: var(--font-mono); font-size: .78rem; }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>makingof</h1>
+    <div class="search"><input id="q" type="search" placeholder="Find a session — title, project, id  (press /)" autocomplete="off"></div>
+    <div class="sub" id="count"></div>
+  </header>
+  <div id="groups"></div>
+  <footer id="foot"></footer>
+</div>
+
+<script type="application/json" id="library-data">__LIBRARY_JSON__</script>
+<script>
+(function () {
+  'use strict';
+  var data = JSON.parse(document.getElementById('library-data').textContent);
+  var groupsEl = document.getElementById('groups');
+  var countEl = document.getElementById('count');
+  var q = document.getElementById('q');
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+  function human(bytes) {
+    var units = ['B', 'KB', 'MB', 'GB'], n = bytes, u = 0;
+    while (n >= 1024 && u < units.length - 1) { n /= 1024; u++; }
+    return n.toFixed(n < 10 && u > 0 ? 1 : 0) + ' ' + units[u];
+  }
+  function ago(iso) {
+    var s = Math.max(0, (Date.now() - Date.parse(iso)) / 1000);
+    if (s < 90) return Math.round(s) + ' s ago';
+    var m = s / 60; if (m < 90) return Math.round(m) + ' min ago';
+    var h = m / 60; if (h < 36) return Math.round(h) + ' hours ago';
+    var d = h / 24; if (d < 14) return Math.round(d) + ' days ago';
+    return iso.slice(0, 10);
+  }
+  function basename(p) { var parts = p.split('/'); return parts[parts.length - 1] || p; }
+
+  function render(sessions) {
+    groupsEl.innerHTML = '';
+    if (!sessions.length) {
+      var e = el('div', 'empty');
+      e.appendChild(el('div', null, 'No Claude Code sessions found.'));
+      var c = el('div'); c.appendChild(el('span', null, 'Looked in ')); c.appendChild(el('code', null, data.projectsRoot));
+      e.appendChild(c);
+      groupsEl.appendChild(e);
+      return;
+    }
+    // Sessions arrive newest first, so a project's first appearance is its most recent activity.
+    var now = sessions.filter(function (s) { return s.live; });
+    var byProject = new Map();
+    sessions.forEach(function (s) {
+      if (s.live) return;
+      var k = s.project;
+      if (!byProject.has(k)) byProject.set(k, []);
+      byProject.get(k).push(s);
+    });
+    if (now.length) groupsEl.appendChild(group('Right now', now, null, true));
+    byProject.forEach(function (list, project) { groupsEl.appendChild(group(basename(project), list, project, false)); });
+  }
+
+  function group(name, list, path, isNow) {
+    var g = el('section', 'group' + (isNow ? ' now' : ''));
+    var head = el('div', 'group-head');
+    head.appendChild(el('h2', null, name));
+    var bytes = list.reduce(function (n, s) { return n + s.bytes; }, 0);
+    head.appendChild(el('span', 'meta', list.length + (list.length === 1 ? ' session' : ' sessions') + ' · ' + human(bytes)));
+    if (path) { var p = el('span', 'path', path); p.title = path; head.appendChild(p); }
+    g.appendChild(head);
+    list.forEach(function (s) { g.appendChild(row(s)); });
+    return g;
+  }
+
+  function row(s) {
+    var a = el('a', 'row');
+    a.href = '/s/' + s.id;
+    a.dataset.search = ((s.title || '') + ' ' + s.project + ' ' + s.id).toLowerCase();
+    var t = el('div', 'title', s.title || '(untitled)');
+    if (s.live) t.appendChild(el('span', 'badge live', 'live'));
+    if (s.archived) t.appendChild(el('span', 'badge archived', 'archived'));
+    if (s.enriched) t.appendChild(el('span', 'badge written', 'written by Claude'));
+    if (s.writing && (s.writing.phase === 'choosing' || s.writing.phase === 'writing')) {
+      t.appendChild(el('span', 'badge', 'writing… ' + s.writing.calls + '/' + s.writing.estimate));
+    }
+    a.appendChild(t);
+    var facts = el('div', 'facts');
+    var when = el('span', null, ago(s.modified)); when.title = s.modified;
+    facts.appendChild(when);
+    facts.appendChild(el('span', null, human(s.bytes)));
+    if (s.chapters) facts.appendChild(el('span', null, s.chapters + ' chapters'));
+    if (s.subagents) facts.appendChild(el('span', null, s.subagents + (s.subagents === 1 ? ' sub-agent' : ' sub-agents')));
+    facts.appendChild(el('span', null, s.id.slice(0, 8)));
+    a.appendChild(facts);
+    var actions = el('div', 'actions');
+    var art = el('a', null, 'Article'); art.href = '/s/' + s.id + '/article';
+    art.addEventListener('click', function (e) { e.stopPropagation(); });
+    actions.appendChild(art);
+    a.appendChild(actions);
+    return a;
+  }
+
+  function filter() {
+    var needle = q.value.trim().toLowerCase();
+    var shown = 0;
+    groupsEl.querySelectorAll('.row').forEach(function (r) {
+      var hit = !needle || r.dataset.search.indexOf(needle) >= 0;
+      r.classList.toggle('hidden', !hit);
+      if (hit) shown++;
+    });
+    groupsEl.querySelectorAll('.group').forEach(function (g) {
+      g.classList.toggle('hidden', !g.querySelector('.row:not(.hidden)'));
+    });
+    countEl.textContent = needle ? shown + ' of ' + data.sessions.length : data.sessions.length + ' sessions';
+  }
+
+  q.addEventListener('input', filter);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === '/' && document.activeElement !== q) { e.preventDefault(); q.focus(); }
+    if (e.key === 'Escape' && document.activeElement === q) { q.value = ''; filter(); q.blur(); }
+  });
+
+  render(data.sessions);
+  filter();
+  document.getElementById('foot').textContent =
+    'Pages are built the moment you open one and kept under ' + data.home + '. ' +
+    'A session you open is copied there too, so it outlives the thirty-day cleanup.';
+
+  // A session that goes live should appear without a reload.
+  function refresh() {
+    fetch('/api/sessions').then(function (r) { return r.json(); }).then(function (list) {
+      data.sessions = list;
+      render(list);
+      filter();
+    }).catch(function () { /* the page still works */ }).then(function () { setTimeout(refresh, 20000); });
+  }
+  setTimeout(refresh, 20000);
+})();
+</script>

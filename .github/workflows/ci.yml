@@ -1,0 +1,76 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Typecheck and tests (Node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: ['22', '24']
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+
+  install:
+    # What a stranger does: install the packed tarball into an empty prefix
+    # and run the commands that need no sessions and no model.
+    name: Tarball installs and runs
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: mkdir -p /tmp/pack && npm pack --pack-destination /tmp/pack
+      - run: npm install -g --prefix /tmp/prefix /tmp/pack/*.tgz
+      - run: /tmp/prefix/bin/makingof --help
+      - run: /tmp/prefix/bin/makingof list
+      - run: /tmp/prefix/bin/makingof init
+
+  clone:
+    # The install SKILL.md gives an agent: clone, npm install, npm link.
+    name: SKILL.md install works
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - run: git clone "$GITHUB_WORKSPACE" ~/makingof-cli
+      - run: cd ~/makingof-cli && npm install && npm link
+      - run: makingof --help && makingof agent-guide
+      # A machine with no recorded sessions: doctor says so and exits 1.
+      - run: makingof doctor --json | grep '"name":"node","ok":true'
+        shell: bash --noprofile --norc {0}
+      - run: node ~/makingof-cli/core/dist/cli.js list --json
+
+  secrets:
+    # This tool exists to strip credentials out of transcripts. A credential
+    # reaching its own repository would be the loudest possible failure, so the
+    # full history is scanned on every push.
+    name: Secret scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Scan working tree and history
+        uses: gitleaks/gitleaks-action@v3
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

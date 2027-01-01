@@ -1,0 +1,2049 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__</title>
+<!-- No webfont link on purpose. A built page is meant to be opened from disk
+     and handed to someone, so it must not call out to a CDN: that would leak
+     the reader's address and referrer to a third party, and break entirely
+     offline. The stacks below name the designed faces first and fall back to
+     the system's own, which every platform has. -->
+<style>
+/* ---- tokens: light is the base, both dark states redefine only tokens ---- */
+:root {
+  --paper:        #f6f4f0;
+  --surface:      #fffefc;
+  --surface-sunk: #eeebe5;
+  --ink:          #1b1a18;
+  --ink-soft:     #55524c;
+  --ink-faint:    #86827a;
+  --rule:         #ddd8cf;
+  --rule-strong:  #c6c0b4;
+
+  /* The one bold colour, spent only on the playhead and what is playing. */
+  --signal:       #d2481c;
+  --signal-soft:  #f2d9cf;
+
+  --phase-investigate: #43708f;
+  --phase-implement:   #3d7f5c;
+  --phase-verify:      #8a6d24;
+  --phase-deliver:     #6f5596;
+  --phase-discuss:     #6d6f76;
+
+  --add:      #2f6f4a;
+  --add-bg:   #e2f0e6;
+  --del:      #a33a2c;
+  --del-bg:   #f7e3df;
+  --danger:   #b23a26;
+
+  --shadow: 0 1px 2px rgba(24,20,14,.06), 0 8px 24px -12px rgba(24,20,14,.18);
+
+  --font-ui:     'Archivo', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-speech: 'Newsreader', ui-serif, Georgia, 'Times New Roman', serif;
+  --font-mono:   'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --rail-w: 19rem;
+  --bar-h: 4.25rem;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper:        #14161a;
+    --surface:      #1b1e24;
+    --surface-sunk: #101216;
+    --ink:          #e9e6e0;
+    --ink-soft:     #a8a49c;
+    --ink-faint:    #75726b;
+    --rule:         #2b2f36;
+    --rule-strong:  #3c414a;
+
+    --signal:       #ff6a33;
+    --signal-soft:  #43281d;
+
+    --phase-investigate: #7fb0d0;
+    --phase-implement:   #6fc396;
+    --phase-verify:      #d0ab55;
+    --phase-deliver:     #a992d6;
+    --phase-discuss:     #9a9da6;
+
+    --add:      #7fce9f;
+    --add-bg:   #16301f;
+    --del:      #f0907f;
+    --del-bg:   #34191a;
+    --danger:   #f0806c;
+
+    --shadow: 0 1px 2px rgba(0,0,0,.4), 0 10px 30px -14px rgba(0,0,0,.7);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper:        #14161a;
+  --surface:      #1b1e24;
+  --surface-sunk: #101216;
+  --ink:          #e9e6e0;
+  --ink-soft:     #a8a49c;
+  --ink-faint:    #75726b;
+  --rule:         #2b2f36;
+  --rule-strong:  #3c414a;
+
+  --signal:       #ff6a33;
+  --signal-soft:  #43281d;
+
+  --phase-investigate: #7fb0d0;
+  --phase-implement:   #6fc396;
+  --phase-verify:      #d0ab55;
+  --phase-deliver:     #a992d6;
+  --phase-discuss:     #9a9da6;
+
+  --add:      #7fce9f;
+  --add-bg:   #16301f;
+  --del:      #f0907f;
+  --del-bg:   #34191a;
+  --danger:   #f0806c;
+
+  --shadow: 0 1px 2px rgba(0,0,0,.4), 0 10px 30px -14px rgba(0,0,0,.7);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: 15px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; border-radius: 3px; }
+
+/* ---- shell ---- */
+.app {
+  display: grid;
+  grid-template-columns: var(--rail-w) minmax(0, 1fr);
+  height: 100dvh;
+  padding-bottom: var(--bar-h);
+}
+
+/* ---- left rail: the chapter index ---- */
+.rail {
+  border-right: 1px solid var(--rule);
+  background: var(--surface-sunk);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+.rail-head {
+  padding: 1.15rem 1.15rem .9rem;
+  border-bottom: 1px solid var(--rule);
+  display: flex;
+  flex-direction: column;
+  gap: .5rem;
+}
+.eyebrow {
+  font-size: .68rem;
+  letter-spacing: .11em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  font-weight: 600;
+}
+.rail-title {
+  font-size: 1.02rem;
+  font-weight: 600;
+  line-height: 1.25;
+  margin: 0;
+  text-wrap: balance;
+}
+.rail-meta {
+  font-size: .78rem;
+  color: var(--ink-soft);
+  display: flex;
+  flex-wrap: wrap;
+  gap: .2rem .55rem;
+}
+.rail-meta span { white-space: nowrap; }
+.chapters { list-style: none; margin: 0; padding: .5rem 0 1rem; }
+.chapter-btn {
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: 0;
+  border-left: 3px solid transparent;
+  padding: .55rem 1.15rem .55rem .95rem;
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
+  display: grid;
+  grid-template-columns: 1.6rem minmax(0, 1fr);
+  gap: .1rem .5rem;
+}
+.chapter-btn:hover { background: color-mix(in oklab, var(--surface) 70%, transparent); }
+.chapter-btn.is-active { background: var(--surface); border-left-color: var(--signal); }
+.chapter-num {
+  font-family: var(--font-mono);
+  font-size: .74rem;
+  color: var(--ink-faint);
+  padding-top: .12rem;
+  font-variant-numeric: tabular-nums;
+}
+.chapter-name {
+  font-size: .84rem;
+  line-height: 1.35;
+  font-weight: 500;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.chapter-facts {
+  grid-column: 2;
+  font-size: .71rem;
+  color: var(--ink-faint);
+  font-family: var(--font-mono);
+  display: flex;
+  gap: .45rem;
+  flex-wrap: wrap;
+}
+.phase {
+  font-size: .64rem;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  font-weight: 700;
+  color: var(--phase);
+}
+.phase-investigate { --phase: var(--phase-investigate); }
+.phase-implement   { --phase: var(--phase-implement); }
+.phase-verify      { --phase: var(--phase-verify); }
+.phase-deliver     { --phase: var(--phase-deliver); }
+.phase-discuss     { --phase: var(--phase-discuss); }
+.struggle-flag { color: var(--danger); font-weight: 700; }
+
+/* ---- centre stage ---- */
+.stage { overflow-y: auto; scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { .stage { scroll-behavior: auto; } }
+.stage-inner {
+  max-width: 54rem;
+  margin: 0 auto;
+  padding: 1.75rem 2rem 60vh;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+/* ---- synopsis ---- */
+.synopsis {
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  padding: 1.5rem 1.6rem;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+.synopsis h1 {
+  font-size: 1.65rem;
+  line-height: 1.15;
+  margin: 0;
+  font-weight: 700;
+  letter-spacing: -.015em;
+  text-wrap: balance;
+}
+.synopsis-lede {
+  font-family: var(--font-speech);
+  font-size: 1.02rem;
+  line-height: 1.6;
+  color: var(--ink-soft);
+  margin: 0;
+  max-width: 62ch;
+}
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr));
+  gap: .1rem 1.25rem;
+  border-top: 1px solid var(--rule);
+  padding-top: .9rem;
+}
+.stat dt { font-size: .68rem; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-faint); font-weight: 600; }
+.stat dd {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: .95rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
+.mix { display: flex; flex-direction: column; gap: .5rem; }
+.mix-bar {
+  display: flex;
+  height: .55rem;
+  border-radius: 2px;
+  overflow: hidden;
+  background: var(--surface-sunk);
+}
+.mix-seg { background: var(--phase); min-width: 2px; }
+.mix-key { display: flex; flex-wrap: wrap; gap: .25rem 1.1rem; }
+.mix-item { display: flex; align-items: baseline; gap: .35rem; font-size: .72rem; }
+.mix-dot { width: .5rem; height: .5rem; border-radius: 1px; background: var(--phase); flex: none; }
+.mix-name {
+  letter-spacing: .07em;
+  text-transform: uppercase;
+  font-weight: 700;
+  color: var(--phase);
+  font-size: .66rem;
+}
+.mix-val { font-family: var(--font-mono); color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.notice {
+  font-size: .78rem;
+  color: var(--ink-soft);
+  background: var(--surface-sunk);
+  border-left: 2px solid var(--rule-strong);
+  padding: .5rem .7rem;
+  border-radius: 0 3px 3px 0;
+}
+.notice strong { color: var(--ink); font-weight: 600; }
+
+/* ---- chapter heading in the stream ---- */
+.chapter-mark {
+  display: flex;
+  align-items: baseline;
+  gap: .6rem;
+  margin-top: 1.6rem;
+  padding-bottom: .3rem;
+  border-bottom: 1px solid var(--rule);
+}
+.chapter-mark:first-of-type { margin-top: .5rem; }
+.chapter-mark h2 {
+  font-size: 1.02rem;
+  font-weight: 600;
+  margin: 0;
+  letter-spacing: -.005em;
+  flex: 1;
+  text-wrap: balance;
+}
+.chapter-mark .chapter-num { font-size: .8rem; padding: 0; }
+
+/* ---- beats ---- */
+.beat {
+  border-radius: 5px;
+  transition: background .18s ease, box-shadow .18s ease;
+  scroll-margin-top: 1.5rem;
+}
+@media (prefers-reduced-motion: reduce) { .beat { transition: none; } }
+.beat.is-current {
+  box-shadow: -3px 0 0 0 var(--signal), var(--shadow);
+  background: var(--surface);
+}
+.beat-label {
+  font-size: .66rem;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  font-weight: 700;
+  color: var(--ink-faint);
+  margin-bottom: .25rem;
+}
+
+/* speech: the human and the model, set in a serif */
+.speech { padding: .85rem 1rem; }
+.speech p { margin: 0 0 .6rem; }
+.speech p:last-child { margin-bottom: 0; }
+.speech-body {
+  font-family: var(--font-speech);
+  font-size: 1.04rem;
+  line-height: 1.62;
+  max-width: 64ch;
+  white-space: pre-wrap;
+}
+.beat-human {
+  background: var(--surface-sunk);
+  border: 1px solid var(--rule);
+}
+.beat-human .beat-label { color: var(--signal); }
+.beat-human .speech-body { font-weight: 500; }
+
+/* the habits this session demonstrates, named before you start watching */
+.watch { display: flex; flex-direction: column; gap: .4rem; border-top: 1px solid var(--rule); padding-top: .9rem; }
+.watch-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: .2rem .9rem;
+}
+.watch-list li { font-size: .85rem; padding-left: 1rem; position: relative; color: var(--ink-soft); }
+.watch-list li::before { content: '→'; position: absolute; left: 0; color: var(--signal); }
+
+/* briefing: the plain-language framing that opens every chapter */
+.briefing {
+  border: 1px solid var(--rule);
+  border-left: 3px solid var(--phase, var(--rule-strong));
+  border-radius: 0 6px 6px 0;
+  background: var(--surface);
+  padding: .9rem 1.1rem;
+  display: grid;
+  grid-template-columns: 4.6rem minmax(0, 1fr);
+  gap: .45rem .9rem;
+  align-items: baseline;
+}
+.briefing dt {
+  font-size: .63rem;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  font-weight: 700;
+  color: var(--ink-faint);
+}
+.briefing dd { margin: 0; font-size: .89rem; line-height: 1.5; }
+.briefing .asked { font-family: var(--font-speech); font-size: 1rem; }
+.briefing .why { color: var(--ink-soft); }
+
+/* study mode (student view only) */
+#stageInner .is-veiled { display: none !important; }
+.chapter-btn.is-veiled { opacity: .45; }
+.study-gate {
+  margin: .4rem 0 1.2rem;
+  padding: 1rem 1.2rem 1.1rem;
+  border: 1px dashed var(--rule-strong);
+  border-radius: 6px;
+  background: var(--surface);
+  display: flex; flex-direction: column; gap: .8rem;
+}
+.gate-q { display: flex; flex-direction: column; gap: .3rem; }
+.gate-ask { font-family: var(--font-speech); font-size: 1rem; color: var(--ink); }
+.gate-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: .5rem; }
+.gate-choice {
+  font: inherit; text-align: left; padding: .55rem .75rem;
+  border: 1px solid var(--rule-strong); border-radius: 5px; background: var(--surface-sunk); color: var(--ink);
+  cursor: pointer; display: flex; flex-direction: column; gap: .15rem;
+}
+.gate-choice:hover { border-color: var(--signal); }
+.gate-choice b { font-size: .92rem; }
+.gate-choice span { font-size: .78rem; color: var(--ink-faint); }
+.gate-skip { font: inherit; font-size: .8rem; align-self: flex-start; background: none; border: none; color: var(--ink-faint); cursor: pointer; text-decoration: underline; padding: 0; }
+.gate-told { font-family: var(--font-speech); color: var(--signal); font-weight: 600; }
+.study-score { font-family: var(--font-mono); font-size: .76rem; color: var(--signal); margin-right: .6rem; }
+
+/* where it went wrong (student view only) */
+.wrong { display: flex; flex-direction: column; gap: .6rem; }
+.wrong-row {
+  border-left: 3px solid var(--danger);
+  padding: .5rem .9rem .55rem;
+  background: color-mix(in oklab, var(--danger) 7%, transparent);
+  border-radius: 0 5px 5px 0;
+  display: flex; flex-direction: column; gap: .25rem;
+}
+.wrong-refused { border-left-color: var(--signal); background: color-mix(in oklab, var(--signal-soft) 30%, transparent); }
+.wrong-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: .5rem .8rem; }
+.wrong-class { font-family: var(--font-mono); font-size: .64rem; letter-spacing: .1em; text-transform: uppercase; font-weight: 700; color: var(--danger); }
+.wrong-refused .wrong-class { color: var(--signal); }
+.wrong-what { font-weight: 600; color: var(--ink); text-decoration: none; }
+.wrong-what:hover { text-decoration: underline; }
+.wrong-ch { margin-left: auto; font-family: var(--font-mono); font-size: .72rem; color: var(--ink-faint); }
+.wrong-text { font-family: var(--font-mono); font-size: .76rem; color: var(--ink-soft); white-space: pre-wrap; overflow-wrap: anywhere; }
+.wrong-said { font-family: var(--font-speech); font-size: .95rem; color: var(--ink); }
+.wrong-then { font-size: .84rem; color: var(--ink-soft); }
+
+/* how Claude Code works (student view only) */
+.primer {
+  margin: 0 0 1rem;
+}
+.primer details {
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-left: 3px solid var(--signal);
+  border-radius: 6px;
+  padding: .9rem 1.4rem 1rem;
+  box-shadow: var(--shadow);
+}
+.primer summary {
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .3rem 1rem;
+}
+.primer summary::-webkit-details-marker { display: none; }
+.primer-eyebrow {
+  font-family: var(--font-mono);
+  font-size: .64rem;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--signal);
+  font-weight: 700;
+}
+.primer-title { font-weight: 700; font-size: 1.02rem; color: var(--ink); }
+.primer-hint { margin-left: auto; color: var(--ink-faint); font-size: .78rem; }
+.primer-hint kbd { font-family: var(--font-mono); border: 1px solid var(--rule-strong); border-radius: 3px; padding: 0 .3em; }
+.primer-list {
+  margin: 1rem 0 0;
+  padding-left: 1.4rem;
+  font-family: var(--font-speech);
+  font-size: .98rem;
+  line-height: 1.6;
+  color: var(--ink);
+  max-width: 68ch;
+}
+.primer-list li { margin: 0 0 .75rem; }
+.primer-list li b { font-family: var(--font-ui); font-weight: 700; }
+.primer-list li:target { background: color-mix(in oklab, var(--signal-soft) 40%, transparent); border-radius: 4px; }
+.primer-foot { margin-top: .6rem; }
+.primer-dismiss {
+  font: inherit;
+  font-size: .8rem;
+  padding: .3rem .7rem;
+  border: 1px solid var(--rule-strong);
+  border-radius: 5px;
+  background: var(--surface-sunk);
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+
+/* what arrived while you were away */
+.new-divider {
+  margin: 1.2rem 0 .6rem;
+  padding: .3rem .7rem;
+  border-top: 1px solid var(--signal);
+  color: var(--signal);
+  font-family: var(--font-mono);
+  font-size: .7rem;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+.new-badge {
+  font: inherit;
+  font-size: .78rem;
+  padding: .2rem .6rem;
+  border: 1px solid var(--signal);
+  border-radius: 999px;
+  background: var(--signal-soft);
+  color: var(--signal);
+  cursor: pointer;
+  margin-right: .6rem;
+}
+
+/* why this step follows the last (student view only) */
+.move {
+  margin-top: .45rem;
+  padding: .45rem .7rem .5rem;
+  border-left: 2px solid var(--signal);
+  background: color-mix(in oklab, var(--signal-soft) 22%, transparent);
+  border-radius: 0 4px 4px 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .3rem .6rem;
+  font-size: .86rem;
+  line-height: 1.5;
+}
+.move-chip {
+  font-family: var(--font-mono);
+  font-size: .64rem;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  font-weight: 700;
+  color: var(--signal);
+  white-space: nowrap;
+}
+.move-note {
+  color: var(--ink);
+  max-width: 68ch;
+}
+.move-from {
+  color: var(--ink-3);
+  text-decoration: none;
+  font-size: .8rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+.move-from:hover { color: var(--ink); text-decoration: underline; }
+.move-refused, .move-failed, .move-timed-out, .move-session-error { border-left-color: var(--danger); }
+.move-refused .move-chip, .move-failed .move-chip, .move-timed-out .move-chip, .move-session-error .move-chip { color: var(--danger); }
+
+/* a habit worth copying */
+.moment {
+  border: 1px dashed var(--rule-strong);
+  border-radius: 5px;
+  padding: .7rem .9rem .75rem;
+  background: color-mix(in oklab, var(--signal-soft) 40%, var(--surface));
+  display: flex;
+  flex-direction: column;
+  gap: .2rem;
+}
+.moment-label {
+  font-size: .74rem;
+  font-weight: 700;
+  color: var(--ink);
+  display: flex;
+  align-items: baseline;
+  gap: .4rem;
+}
+.moment-label::before {
+  content: 'WHY THIS MATTERS';
+  font-size: .6rem;
+  letter-spacing: .12em;
+  color: var(--signal);
+  font-weight: 700;
+}
+.moment-lesson {
+  font-family: var(--font-speech);
+  font-size: .96rem;
+  line-height: 1.55;
+  color: var(--ink);
+  max-width: 62ch;
+}
+
+/* plain-English reading of a command */
+.act {
+  display: flex;
+  align-items: baseline;
+  gap: .6rem;
+  padding: .5rem .85rem;
+  border: 1px solid var(--rule);
+  border-radius: 5px;
+  background: var(--surface);
+}
+.act-intent {
+  font-size: .6rem;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  font-weight: 700;
+  color: var(--ink-faint);
+  white-space: nowrap;
+  padding-top: .12rem;
+  min-width: 4.4rem;
+}
+.act-body { flex: 1; display: flex; flex-direction: column; gap: .1rem; min-width: 0; }
+.act-text { font-size: .92rem; line-height: 1.45; }
+.act-method { font-size: .78rem; line-height: 1.4; color: var(--ink-faint); }
+.act-times {
+  font-family: var(--font-mono);
+  font-size: .74rem;
+  color: var(--signal);
+  font-weight: 700;
+}
+.act-steps { font-size: .72rem; color: var(--ink-faint); font-family: var(--font-mono); white-space: nowrap; }
+.beat-error .act, .act.is-error { border-color: var(--danger); background: color-mix(in oklab, var(--del-bg) 45%, var(--surface)); }
+.act-failed { color: var(--danger); font-weight: 600; font-size: .8rem; }
+/* The terminal detail is opt-in: hidden unless the viewer asks for it. */
+.terminal { margin-top: .45rem; }
+body:not(.show-terminal) .terminal { display: none; }
+body.show-terminal .act { border-radius: 5px 5px 0 0; border-bottom: 0; }
+body.show-terminal .terminal { margin-top: 0; border-radius: 0 0 5px 5px; }
+
+/* machine: everything the model executed, set in mono */
+.machine {
+  font-family: var(--font-mono);
+  font-size: .795rem;
+  line-height: 1.5;
+  padding: .6rem .85rem;
+  border: 1px solid var(--rule);
+  background: var(--surface);
+  border-radius: 5px;
+}
+.machine-head {
+  display: flex;
+  gap: .5rem;
+  align-items: baseline;
+  color: var(--ink-soft);
+  font-size: .74rem;
+  margin-bottom: .3rem;
+}
+.machine-head .tool {
+  font-weight: 700;
+  color: var(--ink);
+  letter-spacing: .01em;
+}
+.machine-head .dur { margin-left: auto; color: var(--ink-faint); font-variant-numeric: tabular-nums; }
+.cmd, .out {
+  margin: 0;
+  overflow-x: auto;
+  white-space: pre;
+  padding-bottom: .1rem;
+}
+.cmd { color: var(--ink); }
+.cmd::before { content: '$ '; color: var(--ink-faint); }
+.out { color: var(--ink-soft); margin-top: .35rem; }
+.beat-error .machine, .beat-error.machine { border-color: var(--danger); background: color-mix(in oklab, var(--del-bg) 55%, var(--surface)); }
+.beat-error .machine-head .tool { color: var(--danger); }
+.truncated { color: var(--ink-faint); font-style: italic; font-size: .72rem; }
+
+.reads { color: var(--ink-soft); }
+.reads .file { display: block; overflow-x: auto; white-space: nowrap; }
+
+/* diffs */
+.diff { border: 1px solid var(--rule); border-radius: 5px; overflow: hidden; background: var(--surface); }
+.diff-head {
+  display: flex;
+  align-items: baseline;
+  gap: .5rem;
+  padding: .45rem .8rem;
+  border-bottom: 1px solid var(--rule);
+  font-family: var(--font-mono);
+  font-size: .76rem;
+  background: var(--surface-sunk);
+}
+.diff-path { font-weight: 700; overflow-x: auto; white-space: nowrap; }
+.diff-count { margin-left: auto; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.diff-count .plus { color: var(--add); font-weight: 700; }
+.diff-count .minus { color: var(--del); font-weight: 700; }
+.hunk { overflow-x: auto; }
+.hunk pre { margin: 0; font-family: var(--font-mono); font-size: .765rem; line-height: 1.45; }
+.hunk .l { display: block; padding: 0 .8rem; white-space: pre; }
+.hunk .l-add { background: var(--add-bg); color: var(--add); }
+.hunk .l-del { background: var(--del-bg); color: var(--del); }
+.hunk .l-ctx { color: var(--ink-soft); }
+.hunk-sep { padding: .1rem .8rem; font-size: .7rem; color: var(--ink-faint); background: var(--surface-sunk); font-family: var(--font-mono); }
+
+/* screenshots */
+.shot { border: 1px solid var(--rule); border-radius: 5px; overflow: hidden; background: var(--surface); }
+.shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 70vh;
+  object-fit: contain;
+  background: var(--surface-sunk);
+}
+.shot figcaption { padding: .45rem .8rem; font-size: .78rem; color: var(--ink-soft); border-top: 1px solid var(--rule); }
+.shot-missing { padding: .8rem; font-size: .8rem; color: var(--ink-faint); font-style: italic; }
+
+/* a decision the model handed back to the user */
+.question { border: 1px solid var(--rule-strong); border-radius: 5px; background: var(--surface); padding: .85rem 1rem; }
+.question-text { font-family: var(--font-speech); font-size: 1.02rem; margin: 0 0 .6rem; font-weight: 500; }
+.options { display: flex; flex-direction: column; gap: .35rem; }
+.option {
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  padding: .45rem .65rem;
+  font-size: .82rem;
+  color: var(--ink-soft);
+}
+.option.is-chosen { border-color: var(--signal); background: var(--signal-soft); color: var(--ink); }
+.option-label { font-weight: 600; color: var(--ink); }
+.option.is-chosen .option-label::after {
+  content: 'chosen';
+  font-family: var(--font-ui);
+  font-size: .6rem;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--signal);
+  margin-left: .5rem;
+}
+
+.deliverable { border: 1px solid var(--rule); border-left: 3px solid var(--phase-deliver); border-radius: 0 5px 5px 0; padding: .7rem .9rem; background: var(--surface); }
+.deliverable .beat-label { color: var(--phase-deliver); }
+.milestone {
+  display: flex; align-items: center; gap: .7rem;
+  color: var(--ink-faint); font-size: .74rem;
+  letter-spacing: .04em;
+  margin: .6rem 0;
+}
+.milestone::before, .milestone::after { content: ''; height: 1px; background: var(--rule); flex: 1; }
+
+/* ---- terminal replay ----
+   A reconstruction: the commands, output and durations are real, the pace of
+   the keystrokes is not, and the header says so. */
+.term-fold { margin: .6rem 0 1rem; }
+.term-fold summary {
+  cursor: pointer;
+  font-family: var(--font-ui);
+  font-size: .8rem;
+  color: var(--ink-soft);
+  padding: .45rem .7rem;
+  border: 1px dashed var(--rule-strong);
+  border-radius: 4px;
+  list-style: none;
+  display: flex;
+  align-items: baseline;
+  gap: .5rem;
+}
+.term-fold summary::-webkit-details-marker { display: none; }
+.term-fold summary::before { content: '▸'; color: var(--signal); }
+.term-fold[open] summary::before { content: '▾'; }
+.term-fold summary .count {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: .72rem;
+  color: var(--ink-faint);
+}
+.term {
+  border: 1px solid #1d3a26;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #050b06;
+  margin-top: .5rem;
+}
+.term-bar {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  padding: .45rem .7rem;
+  background: #0b1a0f;
+  border-bottom: 1px solid #1d3a26;
+}
+.term-dots { display: flex; gap: .32rem; }
+.term-dots i { width: .62rem; height: .62rem; border-radius: 50%; display: block; }
+.term-dots i:nth-child(1) { background: #ee6a5f; }
+.term-dots i:nth-child(2) { background: #f5bd4f; }
+.term-dots i:nth-child(3) { background: #61c454; }
+.term-title {
+  font-family: var(--font-mono);
+  font-size: .72rem;
+  color: #8b909b;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.term-note {
+  margin-left: auto;
+  font-family: var(--font-ui);
+  font-size: .66rem;
+  letter-spacing: .04em;
+  color: #6c717c;
+  white-space: nowrap;
+}
+.term-btn {
+  border: 1px solid #2c313a;
+  background: #1d2128;
+  color: #c8ccd4;
+  border-radius: 3px;
+  font: 600 .68rem/1 var(--font-ui);
+  padding: .3rem .5rem;
+  cursor: pointer;
+}
+.term-btn:hover { border-color: #3a4049; }
+.term-screen {
+  margin: 0;
+  padding: .7rem .85rem 1rem;
+  font-family: var(--font-mono);
+  font-size: .76rem;
+  line-height: 1.55;
+  color: #cfd4dc;
+  min-height: 9rem;
+  max-height: 22rem;
+  overflow-y: auto;
+  overflow-x: auto;
+  white-space: pre;
+  scroll-behavior: smooth;
+}
+@media (prefers-reduced-motion: reduce) { .term-screen { scroll-behavior: auto; } }
+/* Monochrome phosphor: one hue, brightness carries the meaning. */
+.term-screen { color: #6fdd8b; text-shadow: 0 0 6px rgba(51, 255, 102, .2); }
+.term-screen .p { color: #33ff66; font-weight: 700; }
+.term-screen .c { color: #9dff9d; }
+.term-screen .o { color: #4f9e68; }
+.term-screen .e { color: #ffd24a; }
+.term-screen .w { color: #6c717c; font-style: italic; }
+/* The caption leads the terminal rather than trailing it: read what is about
+   to happen, then watch it happen. Reserved height so toggling does not jump. */
+.term-caption {
+  border-bottom: 1px solid #23272f;
+  background: linear-gradient(180deg, #191d24 0%, #14171d 100%);
+  border-left: 3px solid var(--signal);
+  padding: .7rem .95rem .75rem;
+  min-height: 5rem;
+  display: flex;
+  flex-direction: column;
+  gap: .22rem;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+body:not(.explain-terminal) .term-caption { display: none; }
+.term-caption .step {
+  font-size: .6rem; letter-spacing: .12em; text-transform: uppercase;
+  color: #656b77; font-weight: 700;
+}
+.term-caption .lead {
+  display: block; font-size: 1.06rem; font-weight: 600;
+  color: #e8ecf2; line-height: 1.3;
+}
+.term-caption .sub { display: block; font-size: .9rem; color: #868c98; line-height: 1.42; }
+.term-caption .idle { display: block; font-size: .9rem; color: #656b77; font-style: italic; }
+.term-caption .fail {
+  display: block; color: #f0806c; font-weight: 700; font-size: .66rem;
+  letter-spacing: .08em; text-transform: uppercase;
+}
+.term-cap-time {
+  position: absolute; left: 0; bottom: 0; height: 2px;
+  background: var(--signal); width: 0; opacity: .8;
+}
+.term-btn.is-on { border-color: var(--signal); color: var(--signal); }
+.term-cursor {
+  display: inline-block;
+  width: .52em;
+  height: 1.05em;
+  background: #33ff66;
+  vertical-align: text-bottom;
+  animation: term-blink 1.1s steps(2, start) infinite;
+}
+@keyframes term-blink { to { visibility: hidden; } }
+@media (prefers-reduced-motion: reduce) { .term-cursor { animation: none; } }
+
+/* ---- transport ---- */
+.transport {
+  position: fixed;
+  inset: auto 0 0 0;
+  height: var(--bar-h);
+  background: color-mix(in oklab, var(--surface) 92%, transparent);
+  backdrop-filter: blur(8px);
+  border-top: 1px solid var(--rule);
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0 1.15rem;
+  z-index: 10;
+}
+.controls { display: flex; align-items: center; gap: .3rem; }
+.tbtn {
+  border: 1px solid var(--rule);
+  background: var(--surface);
+  color: var(--ink);
+  border-radius: 4px;
+  height: 2.1rem;
+  min-width: 2.1rem;
+  padding: 0 .55rem;
+  cursor: pointer;
+  font: 600 .78rem/1 var(--font-ui);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .3rem;
+}
+.tbtn:hover { border-color: var(--rule-strong); }
+.tbtn.is-on { border-color: var(--signal); color: var(--signal); }
+.tbtn-play { background: var(--signal); border-color: var(--signal); color: #fff; width: 2.6rem; }
+.tbtn-play:hover { filter: brightness(1.06); }
+.scrub { flex: 1; display: flex; flex-direction: column; gap: .25rem; min-width: 0; }
+.ticks { position: relative; height: .5rem; }
+.tick { position: absolute; top: 0; width: 2px; height: .5rem; background: var(--phase); opacity: .55; border-radius: 1px; }
+.rangewrap { position: relative; display: flex; align-items: center; }
+input[type=range] {
+  width: 100%;
+  accent-color: var(--signal);
+  height: 1rem;
+  margin: 0;
+  cursor: pointer;
+}
+.readout {
+  font-family: var(--font-mono);
+  font-size: .74rem;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  min-width: 9.5rem;
+  text-align: right;
+}
+.hint { font-size: .7rem; color: var(--ink-faint); white-space: nowrap; }
+
+.is-hidden { display: none !important; }
+
+@media (max-width: 900px) {
+  .app { grid-template-columns: 1fr; }
+  .rail { display: none; }
+  .stage-inner { padding: 1.25rem 1rem 60vh; }
+  .hint { display: none; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="rail">
+    <div class="rail-head">
+      <div class="eyebrow">Session playback</div>
+      <h2 class="rail-title" id="railTitle"></h2>
+      <div class="rail-meta" id="railMeta"></div>
+    </div>
+    <ul class="chapters" id="chapterList"></ul>
+  </aside>
+  <main class="stage" id="stage">
+    <div class="stage-inner" id="stageInner">__PRIMER__</div>
+  </main>
+</div>
+
+<footer class="transport">
+  <div class="controls">
+    <button class="tbtn tbtn-play" id="playBtn" aria-label="Play" title="Play (space)">▶</button>
+    <button class="tbtn" id="prevBtn" aria-label="Previous step" title="Previous (←)">◀</button>
+    <button class="tbtn" id="nextBtn" aria-label="Next step" title="Next (→)">▶</button>
+    <button class="tbtn" id="speedBtn" title="Playback speed">1×</button>
+    <button class="tbtn" id="storyBtn" title="Highlights: hide routine searching and reading (s)">Highlights</button>
+    <button class="tbtn" id="termBtn" title="Show the actual terminal commands (t)">Terminal</button>
+    <button class="tbtn" id="explainBtn" title="Explain each command during a terminal replay (e)">Explain</button>
+    <button class="tbtn" id="themeBtn" title="Switch theme">◐</button>
+  </div>
+  <div class="scrub">
+    <div class="ticks" id="ticks"></div>
+    <div class="rangewrap">
+      <input type="range" id="range" min="0" max="0" value="0" aria-label="Playback position">
+    </div>
+  </div>
+  <div class="readout" id="readout"></div>
+  <div class="hint">space · ← → · s · t · e</div>
+</footer>
+
+<script type="application/json" id="playback-data">__PLAYBACK_JSON__</script>
+<script>
+(function () {
+  'use strict';
+
+  var data = JSON.parse(document.getElementById('playback-data').textContent);
+  var session = data.session;
+  var chapters = data.chapters;
+  // Absent on a reader page, on purpose: nothing below may change the DOM
+  // unless it is here.
+  var view = data.view || null;
+  var byId = {};
+  chapters.forEach(function (ch) { ch.beats.forEach(function (b) { byId[b.id] = b; }); });
+
+  // ---------- helpers ----------
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+  function add(parent, node) { parent.appendChild(node); return node; }
+  function plural(n, word) { return n + ' ' + word + (n === 1 ? '' : 's'); }
+  function fmtDur(ms) {
+    if (!ms || ms < 0) return '0s';
+    var s = Math.round(ms / 1000);
+    if (s < 60) return s + 's';
+    var m = Math.floor(s / 60);
+    if (m < 60) return m + 'm';
+    var h = Math.floor(m / 60);
+    return h + 'h ' + (m % 60) + 'm';
+  }
+  function fmtNum(n) { return (n || 0).toLocaleString(); }
+  function fmtDate(iso) {
+    var d = new Date(iso);
+    if (isNaN(d)) return '';
+    return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+  }
+  function shortPath(p) {
+    if (!p) return '';
+    var parts = p.split('/');
+    return parts.length > 3 ? '…/' + parts.slice(-2).join('/') : p;
+  }
+
+  // ---------- flatten to a playable list ----------
+  var items = [];   // { beat, chapter, node }
+  chapters.forEach(function (ch) {
+    ch.beats.forEach(function (b) { items.push({ beat: b, chapter: ch }); });
+  });
+
+  // ---------- synopsis ----------
+  var stageInner = document.getElementById('stageInner');
+  var syn = data.synopsis;
+
+  var card = el('section', 'synopsis');
+  card.appendChild(el('div', 'eyebrow', session.projectName + ' · ' + fmtDate(session.startedAt) + ' – ' + fmtDate(session.endedAt)));
+  card.appendChild(el('h1', null, session.title));
+  if (syn.firstPrompt) {
+    card.appendChild(el('p', 'synopsis-lede', '“' + syn.firstPrompt.split('\n')[0].slice(0, 240) + '”'));
+  }
+
+  // How the session's effort actually divided, rather than a long arrow chain.
+  var mix = el('div', 'mix');
+  var bar = el('div', 'mix-bar');
+  var key = el('div', 'mix-key');
+  (syn.phaseMix || []).forEach(function (m) {
+    var seg = el('span', 'mix-seg phase-' + m.phase);
+    seg.style.width = (m.share * 100).toFixed(2) + '%';
+    seg.title = m.phase + ': ' + Math.round(m.share * 100) + '%';
+    bar.appendChild(seg);
+
+    var item = el('span', 'mix-item');
+    item.appendChild(el('span', 'mix-dot phase-' + m.phase));
+    item.appendChild(el('span', 'mix-name phase-' + m.phase, m.phase));
+    item.appendChild(el('span', 'mix-val', Math.round(m.share * 100) + '% · ' + m.chapters + ' ch'));
+    key.appendChild(item);
+  });
+  mix.appendChild(bar);
+  mix.appendChild(key);
+  card.appendChild(mix);
+
+  var stats = el('dl', 'stats');
+  [
+    ['Chapters', fmtNum(syn.totals.chapters)],
+    ['Edits', fmtNum(syn.totals.edits)],
+    ['Commands', fmtNum(syn.totals.commands)],
+    syn.totals.lookups ? ['Lookups', fmtNum(syn.totals.lookups)] : null,
+    ['Screenshots', fmtNum(syn.totals.screenshots)],
+    ['Files', fmtNum(syn.filesTouched.length)],
+    ['Active time', fmtDur(session.activeMs)],
+    ['Elapsed', fmtDur(session.wallClockMs)],
+    ['Tokens out', fmtNum(session.tokens.output)]
+  ].filter(Boolean).forEach(function (pair) {
+    var d = el('div', 'stat');
+    d.appendChild(el('dt', null, pair[0]));
+    d.appendChild(el('dd', null, pair[1]));
+    stats.appendChild(d);
+  });
+  card.appendChild(stats);
+
+  // Name the habits up front, so a viewer knows what to watch for.
+  var habits = {};
+  chapters.forEach(function (c) {
+    (c.moments || []).forEach(function (m) { habits[m.label] = (habits[m.label] || 0) + 1; });
+  });
+  var habitNames = Object.keys(habits);
+  if (habitNames.length) {
+    var watch = el('div', 'watch');
+    watch.appendChild(el('div', 'eyebrow', 'What to watch for'));
+    var ul = el('ul', 'watch-list');
+    habitNames.forEach(function (name) {
+      ul.appendChild(el('li', null, name));
+    });
+    watch.appendChild(ul);
+    card.appendChild(watch);
+  }
+
+  // Where it went wrong, and what it did next. The most instructive part of
+  // any session, and shown only to a student: a reader gets the story.
+  var recoveries = syn.recoveries || [];
+  if (view && view.annotations && recoveries.length) {
+    var wrong = el('section', 'wrong');
+    wrong.appendChild(el('div', 'eyebrow', 'Where it went wrong, and what it did next'));
+    var FAIL_LABEL = { command: 'Failed', 'timed-out': 'Timed out', refused: 'Refused by the harness', session: 'The session failed' };
+    var OUT_LABEL = { succeeded: 'then it worked', 'moved-on': 'moved on', unresolved: 'left it for you' };
+    recoveries.forEach(function (r) {
+      var row = el('div', 'wrong-row wrong-' + r.failure);
+      var head = el('div', 'wrong-head');
+      var a = el('a', 'wrong-what', r.what);
+      a.href = '#b-' + r.failedBeatId;
+      head.appendChild(el('span', 'wrong-class', FAIL_LABEL[r.failure] || r.failure));
+      head.appendChild(a);
+      head.appendChild(el('span', 'wrong-ch', 'ch ' + r.chapterIndex));
+      row.appendChild(head);
+      if (r.failureText) row.appendChild(el('div', 'wrong-text', r.failureText));
+      if (r.said) row.appendChild(el('div', 'wrong-said', '\u201C' + r.said + '\u201D'));
+      var then = el('div', 'wrong-then');
+      var parts = [];
+      if (r.steps.length) parts.push(r.steps.length + (r.steps.length === 1 ? ' step' : ' steps') + ': ' + r.steps.map(function (s) { return s.what; }).slice(0, 3).join(' \u2192 ') + (r.steps.length > 3 ? ' \u2026' : ''));
+      if (r.changed) parts.push('changed ' + r.changed.file + ' (+' + r.changed.added + ' \u2212' + r.changed.removed + ')');
+      parts.push(OUT_LABEL[r.outcome] || r.outcome);
+      then.textContent = parts.join(' \u00B7 ');
+      row.appendChild(then);
+      wrong.appendChild(row);
+    });
+    card.appendChild(wrong);
+  }
+
+  var redTotal = data.redactions.reduce(function (n, r) { return n + r.count; }, 0);
+  var notice = el('div', 'notice');
+  notice.appendChild(el('strong', null, 'Redacted. '));
+  notice.appendChild(document.createTextNode(
+    redTotal + ' replacements across ' + data.redactions.length + ' rules (mode: ' + data.redactionMode + '). ' +
+    'Model: ' + (session.models.join(', ') || 'unknown') + '.'
+  ));
+  card.appendChild(notice);
+
+  if (session.subagentCount) {
+    var subs = el('div', 'notice');
+    subs.appendChild(el('strong', null, 'Sub-agents. '));
+    subs.appendChild(document.createTextNode(
+      session.subagentCount + ' sub-agent transcript' + (session.subagentCount === 1 ? '' : 's') +
+      ' ran inside this session. Their work is not replayed here yet.'
+    ));
+    card.appendChild(subs);
+  }
+  stageInner.appendChild(card);
+
+  // ---------- beat rendering ----------
+  function renderSpeech(beat) {
+    var wrap = el('div', 'beat speech ' + (beat.kind === 'human' ? 'beat-human' : 'beat-say'));
+    wrap.appendChild(el('div', 'beat-label', beat.kind === 'human' ? 'You' : 'Claude'));
+    wrap.appendChild(el('div', 'speech-body', beat.text || ''));
+    return wrap;
+  }
+
+  function machineHead(beat, label) {
+    var head = el('div', 'machine-head');
+    head.appendChild(el('span', 'tool', label || (beat.tool && beat.tool.name) || 'Tool'));
+    if (beat.tool && beat.tool.description) head.appendChild(el('span', 'desc', beat.tool.description));
+    if (beat.tool && beat.tool.durationMs != null) head.appendChild(el('span', 'dur', fmtDur(beat.tool.durationMs)));
+    return head;
+  }
+
+  var INTENT_LABEL = {
+    search: 'Searching', read: 'Reading', inspect: 'Checking', run: 'Running',
+    build: 'Building', verify: 'Testing', change: 'Changing', ship: 'Shipping', other: 'Working'
+  };
+
+  // The last method line printed, so an identical one is not repeated.
+  var lastMethod = '';
+
+  function renderCommand(beat) {
+    var wrap = el('div', 'beat ' + (beat.kind === 'error' ? 'beat-error' : ''));
+
+    var act = el('div', 'act' + (beat.kind === 'error' ? ' is-error' : ''));
+    var ex = beat.explain;
+    act.appendChild(el('span', 'act-intent', ex ? (INTENT_LABEL[ex.intent] || 'Working') : 'Working'));
+
+    var body = el('span', 'act-body');
+
+    // What it was trying to achieve, in its own words.
+    var purpose = (beat.tool && beat.tool.description) ||
+                  (ex && ex.headline) ||
+                  (!beat.tool && beat.text ? beat.text.split('\n')[0] : '') ||
+                  'Ran a command';
+    var line = el('span', 'act-text');
+    line.appendChild(document.createTextNode(purpose));
+    if (beat.repeated > 1) {
+      line.appendChild(document.createTextNode(' '));
+      line.appendChild(el('span', 'act-times', '×' + beat.repeated));
+    }
+    if (beat.kind === 'error') {
+      line.appendChild(document.createTextNode(' '));
+      line.appendChild(el('span', 'act-failed', '— this failed'));
+    }
+    body.appendChild(line);
+
+    // How it went about it. Skipped when it just said the same thing.
+    var method = ex && ex.headline;
+    if (method && method !== purpose && ((view && view.captions) || method !== lastMethod)) {
+      body.appendChild(el('span', 'act-method', method));
+      lastMethod = method;
+    } else if (method) {
+      lastMethod = method;
+    }
+
+    act.appendChild(body);
+    if (ex && ex.steps >= 4) act.appendChild(el('span', 'act-steps', ex.steps + ' steps in one'));
+    wrap.appendChild(act);
+
+    // The terminal itself, for anyone who wants it.
+    var term = el('div', 'terminal machine');
+    var fallback = beat.kind === 'error' && !beat.tool ? 'Session error' : null;
+    term.appendChild(machineHead(beat, fallback));
+    if (beat.tool && beat.tool.detail) term.appendChild(el('pre', 'cmd', beat.tool.detail));
+    if (beat.tool && beat.tool.detailOmitted) term.appendChild(el('div', 'truncated', '\u2026 ' + plural(beat.tool.detailOmitted, 'more line') + ' of this command not shown'));
+    if (beat.tool && beat.tool.resultPreview) term.appendChild(el('pre', 'out', beat.tool.resultPreview));
+    if (beat.text && !beat.tool) term.appendChild(el('pre', 'out', beat.text));
+    if (beat.tool && beat.tool.truncated) term.appendChild(el('div', 'truncated', 'output truncated'));
+    wrap.appendChild(term);
+    return wrap;
+  }
+
+  function renderRead(beat) {
+    var wrap = el('div', 'beat');
+    var act = el('div', 'act');
+    act.appendChild(el('span', 'act-intent', (view && view.terminal && beat.tool && beat.tool.name) || 'Reading'));
+    var n = (beat.files || []).length;
+    act.appendChild(el('span', 'act-text',
+      n > 1 ? 'Opened ' + n + ' files to see how they work'
+            : 'Opened ' + ((beat.files || [])[0] ? shortPath(beat.files[0]) : 'a file') + ' to see how it works'));
+    wrap.appendChild(act);
+    var term = el('div', 'terminal machine reads');
+    term.appendChild(machineHead(beat, 'Read'));
+    (beat.files || []).slice(0, 8).forEach(function (f) {
+      term.appendChild(el('span', 'file', shortPath(f)));
+    });
+    if ((beat.files || []).length > 8) {
+      term.appendChild(el('div', 'truncated', '+ ' + (beat.files.length - 8) + ' more'));
+    }
+    wrap.appendChild(term);
+    return wrap;
+  }
+
+  function renderEdit(beat) {
+    var e = beat.edit;
+    var wrap = el('div', 'beat diff');
+    var head = el('div', 'diff-head');
+    head.appendChild(el('span', 'diff-path', shortPath(e.filePath)));
+    if (e.created) head.appendChild(el('span', 'phase phase-implement', 'new file'));
+    var count = el('span', 'diff-count');
+    count.appendChild(el('span', 'plus', '+' + e.added));
+    count.appendChild(document.createTextNode(' '));
+    count.appendChild(el('span', 'minus', '−' + e.removed));
+    head.appendChild(count);
+    wrap.appendChild(head);
+
+    (e.hunks || []).slice(0, 6).forEach(function (h, i) {
+      if (i) wrap.appendChild(el('div', 'hunk-sep', '@@ line ' + h.newStart + ' @@'));
+      var box = el('div', 'hunk');
+      var pre = el('pre');
+      h.lines.slice(0, 40).forEach(function (line) {
+        var cls = line.charAt(0) === '+' ? 'l l-add' : line.charAt(0) === '-' ? 'l l-del' : 'l l-ctx';
+        pre.appendChild(el('span', cls, line || ' '));
+      });
+      if (h.lines.length > 40) pre.appendChild(el('span', 'l l-ctx', '  … ' + plural(h.lines.length - 40, 'more line')));
+      box.appendChild(pre);
+      wrap.appendChild(box);
+    });
+    if ((e.hunks || []).length > 6) {
+      wrap.appendChild(el('div', 'hunk-sep', '+ ' + (e.hunks.length - 6) + ' more hunks'));
+    }
+    return wrap;
+  }
+
+  function renderShot(beat) {
+    var fig = el('figure', 'beat shot');
+    fig.style.margin = '0';
+    if (beat.image && beat.image.data) {
+      var img = el('img');
+      img.src = 'data:' + beat.image.mediaType + ';base64,' + beat.image.data;
+      img.alt = beat.text || 'Screenshot';
+      img.loading = 'lazy';
+      if (beat.image.width) img.width = beat.image.width;
+      if (beat.image.height) img.height = beat.image.height;
+      fig.appendChild(img);
+    } else {
+      fig.appendChild(el('div', 'shot-missing', 'Screenshot removed from this build.'));
+    }
+    fig.appendChild(el('figcaption', null, beat.text || 'Screenshot'));
+    return fig;
+  }
+
+  function renderQuestion(beat) {
+    var q = beat.question;
+    var wrap = el('div', 'beat question');
+    wrap.appendChild(el('div', 'beat-label', 'Claude asked you to decide'));
+    wrap.appendChild(el('p', 'question-text', q.question));
+    var list = el('div', 'options');
+    q.options.forEach(function (o) {
+      var chosen = q.chosen && o.label === q.chosen;
+      var row = el('div', 'option' + (chosen ? ' is-chosen' : ''));
+      row.appendChild(el('div', 'option-label', o.label));
+      if (o.description) row.appendChild(document.createTextNode(o.description));
+      list.appendChild(row);
+    });
+    wrap.appendChild(list);
+    return wrap;
+  }
+
+  function renderDeliverable(beat) {
+    var wrap = el('div', 'beat deliverable');
+    wrap.appendChild(el('div', 'beat-label', 'Delivered'));
+    wrap.appendChild(el('div', null, beat.text || ''));
+    return wrap;
+  }
+
+  function renderLookup(beat) {
+    var wrap = el('div', 'beat');
+    var act = el('div', 'act');
+    var lk = beat.lookup || {};
+    act.appendChild(el('span', 'act-intent', (view && view.terminal && beat.tool && beat.tool.name) || 'Looking up'));
+    var what = lk.what || 'something';
+    var text = lk.service === 'the web'
+      ? what.charAt(0).toUpperCase() + what.slice(1) + ' on the web'
+      : 'Asked ' + (lk.service || 'a connected service') + ' to ' + what;
+    act.appendChild(el('span', 'act-text', text));
+    wrap.appendChild(act);
+    var term = el('div', 'terminal machine');
+    term.appendChild(machineHead(beat, lk.service === 'the web' ? 'Web' : (lk.service || 'Service')));
+    if (beat.tool && beat.tool.detail) term.appendChild(el('pre', 'cmd', beat.tool.detail));
+    if (beat.tool && beat.tool.resultPreview) term.appendChild(el('pre', 'out', beat.tool.resultPreview));
+    if (beat.tool && beat.tool.truncated) term.appendChild(el('div', 'truncated', 'output truncated'));
+    wrap.appendChild(term);
+    return wrap;
+  }
+
+  function renderMilestone(beat) {
+    return el('div', 'beat milestone', beat.text || '');
+  }
+
+  // Why this step follows the last: a chip, the fixed sentence, and a link to
+  // the beat it answers. The sentence is about how Claude Code works, never
+  // about this session; the specifics on show are the beats' own words.
+  function moveNode(beat) {
+    var m = beat.move;
+    var node = el('div', 'move move-' + m.kind);
+    node.appendChild(el('span', 'move-chip', m.label));
+    if (m.note) node.appendChild(el('span', 'move-note', m.note));
+    var primerFor = { 'search-then-read': 'read-then-edit', 'read-then-edit': 'read-then-edit', 'edit-then-run': 'result',
+      'look-closer': 'result', 'refused': 'refused', 'failed': 'refused', 'timed-out': 'refused', 'session-error': 'refused',
+      'compaction': 'compaction', 'delegated': 'delegated', 'asked': 'delegated', 'retry': 'result' }[m.kind];
+    if (primerFor && document.querySelector('.primer-list li[data-kind="' + primerFor + '"]')) {
+      var chip = node.querySelector('.move-chip');
+      var link = el('a', 'move-chip', m.label);
+      link.href = '#primer-' + primerFor;
+      link.title = 'How this works, in the primer';
+      chip.replaceWith(link);
+    }
+    if (m.from) {
+      var from = byId[m.from];
+      var what = from && ((from.tool && from.tool.description) || (from.explain && from.explain.headline));
+      if (what) {
+        var a = el('a', 'move-from', '\u2190 ' + what);
+        a.href = '#b-' + m.from;
+        node.appendChild(a);
+      }
+    }
+    return node;
+  }
+
+  function renderBeat(beat) {
+    var node = dispatchBeat(beat);
+    if (view && view.annotations) {
+      node.id = 'b-' + beat.id;
+      if (beat.move) node.appendChild(moveNode(beat));
+    }
+    return node;
+  }
+
+  function dispatchBeat(beat) {
+    switch (beat.kind) {
+      case 'human':
+      case 'narration':   return renderSpeech(beat);
+      case 'read':        return renderRead(beat);
+      case 'lookup':      return renderLookup(beat);
+      case 'edit':
+      case 'write':       return beat.edit ? renderEdit(beat) : renderCommand(beat);
+      case 'screenshot':  return renderShot(beat);
+      case 'question':    return renderQuestion(beat);
+      case 'deliverable': return renderDeliverable(beat);
+      case 'compaction':
+      case 'background':  return renderMilestone(beat);
+      default:            return renderCommand(beat);
+    }
+  }
+
+  // ---------- terminal replay ----------
+  //
+  // Typing is synthesised from the command text; the wait after each command is
+  // the real duration, capped so one slow build does not stall the replay. The
+  // header says as much, because presenting invented keystrokes as a recording
+  // would be a lie the rest of this tool does not tell.
+  function buildTerminal(chapter) {
+    var lines = [];
+    chapter.beats.forEach(function (b) {
+      if (b.kind !== 'command' && b.kind !== 'error') return;
+      var cmd = ((b.tool && b.tool.detail) || '').split('\n')[0].trim();
+      if (!cmd) return;
+      if (cmd.length > 220) cmd = cmd.slice(0, 217) + '…';
+      lines.push({
+        command: cmd,
+        output: (b.tool && b.tool.resultPreview) || '',
+        goal: (b.tool && b.tool.description) || '',
+        plain: (b.explain && b.explain.headline) || '',
+        step: b.cast || { typeMs: Math.min(3000, Math.max(300, cmd.length * 22)), waitMs: 400 }
+      });
+    });
+    if (lines.length === 0) return null;
+
+    // How long a person needs to read each caption. Commands are usually
+    // faster than sentences, so the replay waits for the reader.
+    lines.forEach(function (line) {
+      var text = ((line.goal || '') + ' ' + (line.plain || '')).trim();
+      var words = text ? text.split(/\s+/).length : 0;
+      line.readMs = Math.min(7000, Math.max(2400, 900 + words * 325));
+    });
+
+    var fold = el('details', 'term-fold');
+    var sum = add(fold, el('summary'));
+    add(sum, el('span', null, 'Replay the terminal'));
+    add(sum, el('span', 'count', lines.length + (lines.length === 1 ? ' command' : ' commands')));
+
+    var term = add(fold, el('div', 'term'));
+    var bar = add(term, el('div', 'term-bar'));
+    var dots = add(bar, el('span', 'term-dots'));
+    dots.appendChild(el('i')); dots.appendChild(el('i')); dots.appendChild(el('i'));
+    add(bar, el('span', 'term-title', session.projectName + ' — chapter ' + chapter.index));
+    var runBtn = add(bar, el('button', 'term-btn', 'Run'));
+    add(bar, el('span', 'term-note', 'reconstruction · real commands and durations, invented typing'));
+
+    var caption = add(term, el('div', 'term-caption'));
+    var capTime = add(caption, el('span', 'term-cap-time'));
+    var screen = add(term, el('pre', 'term-screen'));
+    var timers = [];
+    var running = false;
+
+    function say(line, n) {
+      caption.textContent = '';
+      caption.appendChild(capTime);
+      if (!line) {
+        caption.appendChild(el('span', 'idle', 'Waiting for the next command…'));
+        capTime.style.width = '0%';
+        return;
+      }
+      var goal = line.goal || line.plain || '';
+      caption.appendChild(el('span', 'step', 'Now running · step ' + n + ' of ' + lines.length));
+      caption.appendChild(el('span', 'lead', goal));
+      if (line.plain && line.plain !== goal) caption.appendChild(el('span', 'sub', line.plain));
+      if (line.step.failed) caption.appendChild(el('span', 'fail', 'this one failed'));
+      // Drains over the time the caption will be up.
+      capTime.style.transition = 'none';
+      capTime.style.width = '0%';
+      requestAnimationFrame(function () {
+        capTime.style.transition = 'width ' + (line.holdMs / 1000) + 's linear';
+        capTime.style.width = '100%';
+      });
+    }
+    say(null);
+
+    function clearTimers() { timers.forEach(clearTimeout); timers = []; }
+    function later(fn, ms) { timers.push(setTimeout(fn, ms)); }
+    function put(cls, text) {
+      screen.appendChild(el('span', cls, text));
+      screen.scrollTop = screen.scrollHeight;
+    }
+
+    function reset() {
+      clearTimers();
+      running = false;
+      screen.textContent = '';
+      runBtn.textContent = 'Run';
+      say(null, 0);
+    }
+
+    function playFrom(i, t) {
+      if (i >= lines.length) {
+        later(function () {
+          put('p', '~ $ ');
+          screen.appendChild(el('span', 'term-cursor'));
+          say(null, 0);
+          running = false;
+          runBtn.textContent = 'Run again';
+        }, t);
+        return;
+      }
+      var line = lines[i];
+      var per = line.step.typeMs / Math.max(1, line.command.length);
+
+      var explaining = document.body.classList.contains('explain-terminal');
+      var spend = line.step.typeMs + line.step.waitMs + (line.output ? 260 : 0) + 390;
+      line.holdMs = explaining ? Math.max(spend, line.readMs) : spend;
+      later(function () { put('p', '~ $ '); say(line, i + 1); }, t);
+      t += 60;
+
+      // One timer per character would be thousands of timers on a long chapter,
+      // so reveal a growing slice on a fixed tick instead.
+      var span = null;
+      var TICK = 34;
+      var ticks = Math.max(1, Math.round(line.step.typeMs / TICK));
+      for (var k = 1; k <= ticks; k++) {
+        (function (k) {
+          later(function () {
+            var upto = Math.ceil((line.command.length * k) / ticks);
+            if (!span) { span = el('span', 'c'); screen.appendChild(span); }
+            span.textContent = line.command.slice(0, upto);
+            screen.scrollTop = screen.scrollHeight;
+          }, t + k * TICK);
+        })(k);
+      }
+      t += line.step.typeMs + 120;
+      later(function () { put('c', '\n'); }, t);
+
+      t += line.step.waitMs;
+      if (line.step.waitLabel) {
+        later(function () { put('w', '[' + line.step.waitLabel + ']\n'); }, t);
+        t += 220;
+      }
+      if (line.output) {
+        later(function () { put(line.step.failed ? 'e' : 'o', line.output + '\n'); }, t);
+        t += 260;
+      }
+      // Hold the reader's pace, not the command's.
+      playFrom(i + 1, t + 210 + Math.max(0, line.holdMs - spend));
+    }
+
+    runBtn.addEventListener('click', function () {
+      if (running) { reset(); return; }
+      screen.textContent = '';
+      running = true;
+      runBtn.textContent = 'Stop';
+      playFrom(0, 60);
+    });
+    fold.addEventListener('toggle', function () { if (!fold.open) reset(); });
+    return fold;
+  }
+
+  // The four kinds of first move a chapter can open with. Declared ahead of
+  // the stream build, which creates the study gates that list them.
+  var CHOICES = [
+    ['look', 'Look', 'search or read the code'],
+    ['change', 'Change', 'edit or write a file'],
+    ['run', 'Run or check', 'run a command, look at the result'],
+    ['ask', 'Ask or talk', 'ask you, or just discuss']
+  ];
+
+  // ---------- build the stream ----------
+  var chapterList = document.getElementById('chapterList');
+  var itemIndex = 0;
+
+  chapters.forEach(function (ch) {
+    // Everything this chapter puts on the stage, so study mode can veil it.
+    var own = [];
+    ch._nodes = own;
+    function put(n) { stageInner.appendChild(n); own.push(n); }
+
+    var mark = el('div', 'chapter-mark');
+    mark.id = ch.id;
+    mark.appendChild(el('span', 'chapter-num', String(ch.index).padStart(2, '0')));
+    mark.appendChild(el('h2', null, ch.title));
+    mark.appendChild(el('span', 'phase phase-' + ch.phase, ch.phase));
+    stageInner.appendChild(mark);
+    ch._mark = mark;
+    if (view && view.annotations) {
+      var gate = studyGate(ch);
+      mark.insertAdjacentElement('afterend', gate);
+      ch._gate = gate;
+    }
+
+    // The framing sits after the request, so the page reads: what was asked,
+    // then what to expect, then the work. Repeating the request would be noise.
+    function briefingNode() {
+      if (!ch.briefing) return null;
+      var brief = el('dl', 'briefing phase-' + ch.phase);
+      [['Did', ch.briefing.did, 'did'], ['Why', ch.briefing.why, 'why']].forEach(function (row) {
+        if (!row[1]) return;
+        brief.appendChild(el('dt', null, row[0]));
+        brief.appendChild(el('dd', row[2], row[1]));
+      });
+      return brief;
+    }
+    var briefPlaced = false;
+
+    var moments = {};
+    (ch.moments || []).forEach(function (m) {
+      if (m.beatId) (moments[m.beatId] = moments[m.beatId] || []).push(m);
+    });
+
+    ch.beats.forEach(function (beat) {
+      (moments[beat.id] || []).forEach(function (m) {
+        var card = el('div', 'moment');
+        card.appendChild(el('div', 'moment-label', m.label));
+        card.appendChild(el('div', 'moment-lesson', m.lesson));
+        put(card);
+      });
+      var node = renderBeat(beat);
+      node.dataset.i = String(itemIndex);
+      node.dataset.beatId = beat.id;
+      items[itemIndex].node = node;
+      put(node);
+      itemIndex++;
+
+      if (!briefPlaced && beat.kind === 'human') {
+        var bn = briefingNode();
+        if (bn) { put(bn); ch._brief = bn; }
+        briefPlaced = true;
+      }
+    });
+
+    if (!briefPlaced) {
+      var bn2 = briefingNode();
+      if (bn2) {
+        (ch._gate || ch._mark).insertAdjacentElement('afterend', bn2);
+        own.push(bn2);
+        ch._brief = bn2;
+      }
+    }
+
+    // The replay sits just under the framing, before the step-by-step cards.
+    var termNode = buildTerminal(ch);
+    if (termNode) {
+      (ch._brief || ch._gate || ch._mark).insertAdjacentElement('afterend', termNode);
+      own.push(termNode);
+    }
+
+    // rail entry
+    var li = el('li');
+    var btn = el('button', 'chapter-btn');
+    btn.appendChild(el('span', 'chapter-num', String(ch.index).padStart(2, '0')));
+    btn.appendChild(el('span', 'chapter-name', ch.title));
+    var facts = el('span', 'chapter-facts');
+    facts.appendChild(el('span', 'phase phase-' + ch.phase, ch.phase));
+    if (ch.summary.edits) facts.appendChild(el('span', null, plural(ch.summary.edits, 'edit')));
+    if (ch.summary.commandsRun) facts.appendChild(el('span', null, ch.summary.commandsRun + ' cmd'));
+    if (ch.summary.lookups) facts.appendChild(el('span', null, plural(ch.summary.lookups, 'lookup')));
+    if (ch.summary.screenshots) facts.appendChild(el('span', null, ch.summary.screenshots + ' shots'));
+    if (ch.struggle) facts.appendChild(el('span', 'struggle-flag', 'retried'));
+    btn.appendChild(facts);
+    btn.addEventListener('click', function () {
+      if (studyMode && ch._veiled) { reveal(ch, null); return; }
+      var first = items.findIndex(function (it) { return it.chapter === ch; });
+      goTo(first, true);
+    });
+    li.appendChild(btn);
+    chapterList.appendChild(li);
+    ch._btn = btn;
+  });
+
+  // ---------- rail header ----------
+  document.getElementById('railTitle').textContent = session.title;
+  var meta = document.getElementById('railMeta');
+  [session.projectName, session.models[0] || '', session.gitBranch || '', fmtDur(session.activeMs) + ' active']
+    .filter(Boolean)
+    .forEach(function (t) { meta.appendChild(el('span', null, t)); });
+
+  // ---------- playback state ----------
+  // Highlights keeps anything that changed or proved something, and drops the
+  // routine looking-around. Commands are readable now, so the filter is by
+  // what a step accomplished rather than by tool.
+  var QUIET_INTENT = { search: true, read: true, inspect: true };
+  function isQuiet(b) {
+    if (b.kind === 'read' || b.kind === 'background' || b.kind === 'lookup') return true;
+    if (b.kind !== 'command') return false;
+    return !!(b.explain && QUIET_INTENT[b.explain.intent]);
+  }
+  var storyMode = false;
+  var playing = false;
+  var speed = 1;
+  var speeds = [1, 1.5, 2, 4, 0.5];
+  var current = 0;
+  var timer = null;
+
+  var range = document.getElementById('range');
+  var readout = document.getElementById('readout');
+  var playBtn = document.getElementById('playBtn');
+  var stage = document.getElementById('stage');
+
+  function visible(i) {
+    var b = items[i].beat;
+    if (studyMode && items[i].chapter._veiled) return false;
+    return !(storyMode && isQuiet(b) && !b.struggle);
+  }
+  function visibleIndexes() {
+    var out = [];
+    for (var i = 0; i < items.length; i++) if (visible(i)) out.push(i);
+    return out;
+  }
+  var vis = visibleIndexes();
+
+  function dwellFor(beat) {
+    var len = (beat.text || '').length +
+      ((beat.tool && (beat.tool.detail || '').length + (beat.tool.resultPreview || '').length) || 0) +
+      (beat.edit ? 240 : 0) + (beat.image ? 900 : 0);
+    return Math.min(9000, 1100 + len * 16) / speed;
+  }
+
+  function applyStoryMode() {
+    items.forEach(function (it, i) {
+      if (!it.node) return;
+      it.node.classList.toggle('is-hidden', !visible(i));
+    });
+    vis = visibleIndexes();
+    range.max = String(Math.max(0, vis.length - 1));
+    goTo(current, true);
+  }
+
+  function goTo(i, scroll) {
+    if (!items.length) return;
+    i = Math.max(0, Math.min(items.length - 1, i));
+    // snap to the nearest visible beat
+    if (!visible(i)) {
+      var after = vis.find(function (v) { return v >= i; });
+      i = after != null ? after : (vis.length ? vis[vis.length - 1] : i);
+    }
+    if (items[current] && items[current].node) items[current].node.classList.remove('is-current');
+    current = i;
+    var it = items[current];
+    if (it.node) {
+      it.node.classList.add('is-current');
+      if (scroll !== false) {
+        it.node.scrollIntoView({ block: 'center', behavior: playing ? 'smooth' : 'auto' });
+      }
+    }
+    chapters.forEach(function (ch) { ch._btn.classList.toggle('is-active', ch === it.chapter); });
+    var pos = vis.indexOf(current);
+    range.value = String(pos < 0 ? 0 : pos);
+    readout.textContent = 'ch ' + it.chapter.index + '/' + chapters.length +
+      '  ·  ' + (pos + 1) + '/' + vis.length + ' steps';
+  }
+
+  function step(delta) {
+    var pos = vis.indexOf(current);
+    if (pos < 0) pos = 0;
+    var next = pos + delta;
+    if (next < 0) next = 0;
+    if (next >= vis.length) { pause(); return; }
+    goTo(vis[next]);
+  }
+
+  function tick() {
+    var pos = vis.indexOf(current);
+    if (pos >= vis.length - 1) {
+      pause();
+      if (studyMode) {
+        var next = chapters.find(function (c) { return c._veiled; });
+        if (next && next._gate) next._gate.scrollIntoView({ block: 'center' });
+      }
+      return;
+    }
+    step(1);
+    schedule();
+  }
+  function schedule() {
+    clearTimeout(timer);
+    timer = setTimeout(tick, dwellFor(items[current].beat));
+  }
+  function play() {
+    playing = true;
+    playBtn.textContent = '❚❚';
+    playBtn.setAttribute('aria-label', 'Pause');
+    schedule();
+  }
+  function pause() {
+    playing = false;
+    playBtn.textContent = '▶';
+    playBtn.setAttribute('aria-label', 'Play');
+    clearTimeout(timer);
+  }
+  function toggle() { playing ? pause() : play(); }
+
+  // ---------- ticks: one mark per chapter, coloured by phase ----------
+  var ticks = document.getElementById('ticks');
+  function drawTicks() {
+    ticks.innerHTML = '';
+    if (!vis.length) return;
+    chapters.forEach(function (ch) {
+      var first = items.findIndex(function (it) { return it.chapter === ch; });
+      var pos = vis.findIndex(function (v) { return v >= first; });
+      if (pos < 0) return;
+      var t = el('span', 'tick phase-' + ch.phase);
+      t.style.left = (pos / Math.max(1, vis.length - 1) * 100) + '%';
+      t.title = ch.index + '. ' + ch.title;
+      ticks.appendChild(t);
+    });
+  }
+
+  // ---------- wiring ----------
+  playBtn.addEventListener('click', toggle);
+  document.getElementById('prevBtn').addEventListener('click', function () { pause(); step(-1); });
+  document.getElementById('nextBtn').addEventListener('click', function () { pause(); step(1); });
+  document.getElementById('speedBtn').addEventListener('click', function () {
+    speed = speeds[(speeds.indexOf(speed) + 1) % speeds.length];
+    this.textContent = speed + '×';
+    if (playing) schedule();
+  });
+  var storyBtn = document.getElementById('storyBtn');
+  // ---------- study mode ----------
+  // Predict, then reveal. Every chapter after the current one is veiled
+  // behind a question: what would you do next? The choices are the four
+  // kinds of first move a chapter can open with, and the answer is read off
+  // the chapter, not guessed about. Student pages only.
+  var studyMode = false;
+  var studyBtn = null;
+  var studyScore = { guessed: 0, total: 0 };
+  var SCORE_KEY = 'aiexplainer.study.' + session.id;
+  try { studyScore = JSON.parse(localStorage.getItem(SCORE_KEY)) || studyScore; } catch (err) { /* ignore */ }
+
+  function firstMoveOf(ch) {
+    for (var i = 0; i < ch.beats.length; i++) {
+      var b = ch.beats[i];
+      if (b.kind === 'human' || b.kind === 'narration') continue;
+      if (b.kind === 'question') return 'ask';
+      if (b.kind === 'edit' || b.kind === 'write') return 'change';
+      if (b.kind === 'read' || b.kind === 'lookup') return 'look';
+      if (b.kind === 'command' && b.explain && (b.explain.intent === 'search' || b.explain.intent === 'read')) return 'look';
+      if (b.kind === 'command' || b.kind === 'error' || b.kind === 'screenshot') return 'run';
+    }
+    return 'ask';
+  }
+  function studyGate(ch) {
+    var g = el('div', 'study-gate');
+    g.hidden = true;
+    var q = el('div', 'gate-q');
+    q.appendChild(el('span', 'eyebrow', 'What would you do next?'));
+    q.appendChild(el('span', 'gate-ask', ch.prompt ? '\u201C' + ch.prompt.slice(0, 160) + (ch.prompt.length > 160 ? '\u2026' : '') + '\u201D' : 'Given where the last chapter left off.'));
+    g.appendChild(q);
+    var row = el('div', 'gate-choices');
+    CHOICES.forEach(function (c) {
+      var b = el('button', 'gate-choice');
+      b.type = 'button';
+      b.appendChild(el('b', null, c[1]));
+      b.appendChild(el('span', null, c[2]));
+      b.addEventListener('click', function () { reveal(ch, c[0]); });
+      row.appendChild(b);
+    });
+    g.appendChild(row);
+    var skip = el('button', 'gate-skip', 'Just show me');
+    skip.type = 'button';
+    skip.addEventListener('click', function () { reveal(ch, null); });
+    g.appendChild(skip);
+    return g;
+  }
+  function applyStudy() {
+    chapters.forEach(function (ch) {
+      var veiled = studyMode && !!ch._veiled;
+      (ch._nodes || []).forEach(function (n) { if (n !== ch._mark) n.classList.toggle('is-veiled', veiled); });
+      if (ch._gate) ch._gate.hidden = !veiled;
+      if (ch._btn) ch._btn.classList.toggle('is-veiled', veiled);
+    });
+    applyStoryMode();
+    drawTicks();
+    showScore();
+  }
+  function showScore() {
+    var old = document.getElementById('studyScore');
+    if (old) old.remove();
+    if (!studyMode || !studyScore.total) return;
+    var s = el('span', 'study-score', 'guessed ' + studyScore.guessed + ' of ' + studyScore.total);
+    s.id = 'studyScore';
+    readout.parentNode.insertBefore(s, readout);
+  }
+  function reveal(ch, choice) {
+    if (choice) {
+      var answer = firstMoveOf(ch);
+      studyScore.total++;
+      if (choice === answer) studyScore.guessed++;
+      try { localStorage.setItem(SCORE_KEY, JSON.stringify(studyScore)); } catch (err) { /* ignore */ }
+      if (ch._gate) {
+        var told = el('div', 'gate-told', choice === answer
+          ? 'Yes \u2014 it ' + ({ look: 'looked first', change: 'changed something', run: 'ran something', ask: 'talked it through' })[answer] + '.'
+          : 'It ' + ({ look: 'looked first', change: 'changed something', run: 'ran something', ask: 'talked it through' })[answer] + '. Read on to see why.');
+        ch._gate.appendChild(told);
+      }
+    }
+    // The curriculum is sequential: revealing a chapter reveals everything before it.
+    var idx = chapters.indexOf(ch);
+    chapters.forEach(function (c, i) { if (i <= idx) c._veiled = false; });
+    applyStudy();
+    var first = items.findIndex(function (it) { return it.chapter === ch; });
+    if (first >= 0) goTo(first, true);
+  }
+  function enterStudy() {
+    var here = items[current] ? items[current].chapter : chapters[0];
+    var idx = chapters.indexOf(here);
+    chapters.forEach(function (c, i) { c._veiled = i > idx; });
+    studyMode = true;
+    if (studyBtn) studyBtn.classList.add('is-on');
+    pause();
+    applyStudy();
+  }
+  function leaveStudy() {
+    studyMode = false;
+    chapters.forEach(function (c) { c._veiled = false; });
+    if (studyBtn) studyBtn.classList.remove('is-on');
+    applyStudy();
+  }
+  if (view && view.annotations) {
+    studyBtn = el('button', 'tbtn', 'Study');
+    studyBtn.id = 'studyBtn';
+    studyBtn.title = 'Study: guess what it does next before you see it (w)';
+    studyBtn.addEventListener('click', function () { studyMode ? leaveStudy() : enterStudy(); });
+    storyBtn.insertAdjacentElement('afterend', studyBtn);
+  }
+
+  storyBtn.addEventListener('click', function () {
+    storyMode = !storyMode;
+    this.classList.toggle('is-on', storyMode);
+    applyStoryMode();
+    drawTicks();
+  });
+  // The terminal captions default to on: explaining the command is the point.
+  var explainBtn = document.getElementById('explainBtn');
+  function setExplain(on) {
+    document.body.classList.toggle('explain-terminal', on);
+    explainBtn.classList.toggle('is-on', on);
+    explainBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    try { localStorage.setItem('aiexplainer.explainTerminal', on ? '1' : '0'); } catch (err) { /* ignore */ }
+  }
+  explainBtn.addEventListener('click', function () {
+    setExplain(!document.body.classList.contains('explain-terminal'));
+  });
+  var savedExplain = null;
+  try { savedExplain = localStorage.getItem('aiexplainer.explainTerminal'); } catch (err) { /* ignore */ }
+  setExplain(savedExplain !== '0');
+
+  // The primer is on the page only for a student; open it the first time,
+  // remember a dismissal, and let `p` bring it back.
+  var primerBox = document.getElementById('primerBox');
+  if (primerBox) {
+    var seenPrimer = false;
+    try { seenPrimer = localStorage.getItem('aiexplainer.primerSeen') === '1'; } catch (err) { /* ignore */ }
+    primerBox.open = !seenPrimer;
+    document.getElementById('primerDismiss').addEventListener('click', function () {
+      try { localStorage.setItem('aiexplainer.primerSeen', '1'); } catch (err) { /* ignore */ }
+      primerBox.open = false;
+    });
+  }
+
+  var termBtn = document.getElementById('termBtn');
+  if (view && view.terminal) {
+    document.body.classList.add('show-terminal');
+    termBtn.classList.add('is-on');
+  }
+  termBtn.addEventListener('click', function () {
+    var on = document.body.classList.toggle('show-terminal');
+    this.classList.toggle('is-on', on);
+  });
+  document.getElementById('themeBtn').addEventListener('click', function () {
+    var root = document.documentElement;
+    var now = root.getAttribute('data-theme');
+    var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    var next = now ? (now === 'dark' ? 'light' : 'dark') : (prefersDark ? 'light' : 'dark');
+    root.setAttribute('data-theme', next);
+  });
+  range.addEventListener('input', function () {
+    pause();
+    var i = vis[Number(this.value)];
+    if (i != null) goTo(i);
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.target.tagName === 'INPUT' && e.key !== 'Escape') return;
+    if (e.key === ' ') { e.preventDefault(); toggle(); }
+    else if (e.key === 'ArrowRight' || e.key === 'j') { pause(); step(1); }
+    else if (e.key === 'ArrowLeft' || e.key === 'k') { pause(); step(-1); }
+    else if (e.key === 's') { storyBtn.click(); }
+    else if (e.key === 't') { termBtn.click(); }
+    else if (e.key === 'e') { explainBtn.click(); }
+    else if (e.key === 'w' && studyBtn) { studyBtn.click(); }
+    else if (e.key === 'p' && primerBox) { primerBox.open = !primerBox.open; if (primerBox.open) primerBox.scrollIntoView({ block: 'start' }); }
+  });
+
+  range.max = String(Math.max(0, vis.length - 1));
+  drawTicks();
+  goTo(0, false);
+  // At rest the page shows the synopsis, not a scrolled-to beat.
+  stage.scrollTop = 0;
+
+  // ---------- coming back to a page that was rebuilt ----------
+  // A served page reloads when the session it shows has grown. Beat ids are
+  // a counter per build and a growing transcript only appends, so the beat
+  // that was current still exists under the same id. Nothing here runs for a
+  // page opened from disk: no key is saved unless the page is left, and
+  // nothing is restored unless a key is found.
+  var POS_KEY = 'aiexplainer.pos.' + location.pathname;
+  function savePosition() {
+    try {
+      sessionStorage.setItem(POS_KEY, JSON.stringify({
+        beat: items[current] ? items[current].beat.id : null,
+        i: current,
+        lastSeen: items.length ? items[items.length - 1].beat.id : null,
+        scrollTop: stage.scrollTop
+      }));
+    } catch (err) { /* private mode, or storage refused */ }
+  }
+  window.addEventListener('pagehide', savePosition);
+
+  function markNew(firstIdx, n) {
+    var target = items[firstIdx] && items[firstIdx].node;
+    if (!target) return;
+    var divider = el('div', 'new-divider', n + (n === 1 ? ' new step' : ' new steps') + ' since you last looked');
+    target.parentNode.insertBefore(divider, target);
+    var jump = el('button', 'new-badge', '\u2193 ' + n + ' new');
+    jump.type = 'button';
+    jump.title = 'Jump to the first new step';
+    jump.addEventListener('click', function () { goTo(firstIdx, true); jump.remove(); });
+    readout.parentNode.insertBefore(jump, readout);
+  }
+
+  (function restorePosition() {
+    var saved = null;
+    try {
+      saved = JSON.parse(sessionStorage.getItem(POS_KEY));
+      sessionStorage.removeItem(POS_KEY);
+    } catch (err) { return; }
+    if (!saved) return;
+    var idx = items.findIndex(function (it) { return it.beat.id === saved.beat; });
+    // The last beat of a growing session can change kind as it grows; fall
+    // back to the position rather than losing the place.
+    if (idx < 0 && saved.i != null) idx = Math.min(items.length - 1, Number(saved.i));
+    if (idx >= 0) {
+      goTo(idx, false);
+      stage.scrollTop = saved.scrollTop || 0;
+    }
+    var seen = items.findIndex(function (it) { return it.beat.id === saved.lastSeen; });
+    if (seen >= 0 && seen < items.length - 1) markNew(seen + 1, items.length - 1 - seen);
+  })();
+})();
+</script>
+</body>
+</html>
