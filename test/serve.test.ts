@@ -63,6 +63,7 @@ describe('the library server', () => {
     const res = await get('/');
     expect(res.status).toBe(200);
     const html = await res.text();
+    expect(res.headers.get('content-security-policy')).toContain("frame-ancestors 'none'");
     expect(html).toContain('library-data');
     expect(html).toContain(A);
   });

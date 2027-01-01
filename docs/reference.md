@@ -47,6 +47,7 @@ and `init --project` needs `--level`.
 | `diff <post>` | What changed since the accepted version, by section. |
 | `badge <post> --site-url <url>` | A making-of badge for the project's README. |
 | `agent-guide` | How an agent should drive makingof, from the installed version. |
+| `--version` | The version, for a bug report. |
 | `doctor` | What is installed, what is missing, and what each missing piece costs you, with how to get it. |
 | `keep <session>` / `--all` | Copy sessions into makingof's archive (`~/.makingof/archive`, readable by you only) so they outlive Claude Code's 30-day cleanup. Copies already current are skipped. |
 | `keep --project` [`--stop`] | Copy this project's sessions, and remember to keep the ones to come: the plugin's end-of-session hook copies each session as it ends while `.makingof/config.json` says `"keep": true`. `--stop` forgets the choice; copies already made stay. |

@@ -19,10 +19,10 @@ What helps, and what to leave out:
 - Attach the `<id>.redactions.json` counts if you have them. Never attach a
   transcript or a built page: both carry the content you are reporting.
 - Say which mode you ran in (`standard` or `strict`) and the version
-  (`makingof --help` prints it; `npm ls makingof` otherwise).
+  (`makingof --version`).
 
-You should hear back within a week. Fixes to redaction rules ship as patch
-releases and are noted in `CHANGELOG.md`.
+You should hear back within a week. Fixes go into the newest version only,
+as patch releases, and are noted in `CHANGELOG.md`.
 
 ## What the tool does with your data
 

@@ -1,13 +1,22 @@
+# One grouped pull request a month per ecosystem. Security fixes, once alerts
+# are on in the repository settings, come as they are needed.
 version: 2
 updates:
   - package-ecosystem: npm
     directory: /
     schedule:
-      interval: weekly
+      interval: monthly
     groups:
-      dev-tooling:
-        dependency-type: development
+      npm:
+        patterns: ['*']
+    ignore:
+      # The types follow the oldest Node this supports (22), not the newest.
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
   - package-ecosystem: github-actions
     directory: /
     schedule:
-      interval: weekly
+      interval: monthly
+    groups:
+      actions:
+        patterns: ['*']

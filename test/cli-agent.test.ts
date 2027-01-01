@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -128,6 +128,11 @@ describe('the command line, as an agent uses it', () => {
     expect(article.code).toBe(0);
     // Put it back for the tests after this one.
     copyFileSync(join(fixtures, 'bash-chapter.jsonl'), join(home, '.claude', 'projects', '-tmp-demo', `${ID}.jsonl`));
+  });
+
+  it('says its version, the one in package.json', () => {
+    const { version } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')) as { version: string };
+    expect(json(run('--version', '--json')).data.version).toBe(version);
   });
 
   it('gives its help as data', () => {

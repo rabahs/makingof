@@ -41,3 +41,4 @@ First public version. Installed from GitHub; not on npm yet.
   also keeps the project's later sessions as they end, until `--stop`.
 - `SKILL.md`, one file any coding agent can follow to install and run it.
 - `agent-guide`, `--json`, exit codes, `doctor`, and a Claude Code plugin.
+- `makingof --version`, and local pages refuse to be framed by another site.

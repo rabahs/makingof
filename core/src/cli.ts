@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url';
 import { buildPlayback } from './build.ts';
 import { resolvePolicy, type ImageMode } from './policy.ts';
 import { Library, libraryHome } from './library.ts';
-import { alreadyRunning, DEFAULT_PORT, openBrowser, serve } from './serve.ts';
+import { alreadyRunning, DEFAULT_PORT, openBrowser, serve, VERSION } from './serve.ts';
 import type { Article, Mode, Playback } from './model.ts';
 import { modeForAudience, MODE_IDS, parseMode, profileFor } from './modes.ts';
 import { listAllSessions, listSessions, projectsRoot, resolveSession, sessionsForProject } from './discover.ts';
@@ -767,6 +767,7 @@ function usageText(): string {
   makingof init [--install]                     guidance for future sessions
   makingof doctor                               what is installed, what is missing, and how to fix it
   makingof agent-guide                          how an AI agent should drive makingof (paste this to yours)
+  makingof --version                            the version, for a bug report
   makingof init --project --level stills|clips|off
                                                 this project's agents keep a record from now on
   makingof note --what "..." [--why "..."] [--version N] [--decision|--fix] [--media <file>]
@@ -1147,6 +1148,12 @@ async function main(): Promise<void> {
   if (rest.includes('--help') || rest.includes('-h') || command === 'help') {
     if (jsonMode) emit({ ok: true, data: { usage: usageText() } });
     else usage();
+    return;
+  }
+  // Only on its own: `note --version 3` names a version of the author's work.
+  if (argv[0] === '--version' || argv[0] === '-v' || command === 'version') {
+    if (jsonMode) emit({ ok: true, data: { version: VERSION } });
+    else console.log(VERSION);
     return;
   }
   const { positionals, flags } = parseFlags(rest);

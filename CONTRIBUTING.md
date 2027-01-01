@@ -58,7 +58,7 @@ runs them all and exits 1 if any fails. By hand, each must come back empty or cl
 
 ```bash
 git ls-files | grep -E '^(out/|eval/results/)|\.jsonl$' | grep -v '^test/fixtures/'   # nothing built or recorded
-git grep -n -i -E 'the owner'\''s names, companies or other projects' -- ':!package-lock.json'  # only LICENSE and package.json may match
+git grep -n -i -E 'your-name|your-company|your-other-project' -- ':!package-lock.json'  # put your own terms in; only author credits may match
 gitleaks detect --source . --redact --no-banner                                       # whole history, no leaks
 ```
 

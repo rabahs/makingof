@@ -20,7 +20,7 @@ import { AlreadyWritingError, Library, proseEstimate } from './library.ts';
 import { renderLibrary } from './render.ts';
 
 export const DEFAULT_PORT = 4747;
-const VERSION = ((): string => {
+export const VERSION = ((): string => {
   try {
     return (JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'package.json'), 'utf8')) as { version: string }).version;
   } catch {
@@ -97,7 +97,7 @@ const HEADERS = {
   'X-Content-Type-Options': 'nosniff',
   'Referrer-Policy': 'no-referrer',
   'Content-Security-Policy':
-    "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'self'; form-action 'none'; base-uri 'none'",
+    "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'self'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'",
 };
 
 function send(res: ServerResponse, status: number, type: string, body: string): void {

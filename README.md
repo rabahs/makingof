@@ -1,5 +1,8 @@
 # makingof
 
+[![CI](https://github.com/rabahs/makingof/actions/workflows/ci.yml/badge.svg)](https://github.com/rabahs/makingof/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 Every AI project deserves a making-of. makingof turns a Claude Code session
 into something people want to read: the story of how you built it, in your
 own voice; a lesson for someone learning to build; or an overview for someone

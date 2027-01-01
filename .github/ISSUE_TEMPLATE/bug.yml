@@ -14,7 +14,7 @@ body:
     id: version
     attributes:
       label: Version
-      description: From `npm ls -g makingof`, or the commit if running from a clone.
+      description: From `makingof --version`, and the commit if you can (`git rev-parse --short HEAD` in the clone).
     validations:
       required: true
   - type: input
