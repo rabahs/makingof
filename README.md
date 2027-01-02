@@ -11,10 +11,10 @@ recording, and anything only you know is left for you to fill in.
 
 ## Give this to your agent
 
-Paste this line into Claude Code, Codex, Gemini CLI or Cursor:
+Paste this line into Claude Code, Codex, Gemini CLI, Cursor or Antigravity:
 
 ```text
-Read https://raw.githubusercontent.com/rabahs/makingof/main/SKILL.md, set up makingof, and write up my last session as a blog post.
+Read https://raw.githubusercontent.com/rabahs/makingof/main/SKILL.md, set up makingof, and write up my last Claude Code session as a blog post.
 ```
 
 Your agent asks before it installs anything, writes the post, and checks it.
@@ -159,7 +159,7 @@ Code's own copies, so they stay in your home folder. Details and limits:
 ## Limits
 
 - It reads Claude Code sessions. Any agent can drive it, but sessions from
-  Codex, Gemini CLI or Cursor cannot be read yet.
+  Codex, Gemini CLI, Cursor or Antigravity cannot be read yet.
 - The model never sees your screenshots or films; captions come from file
   names, dates and your notes.
 - A short session with little said out loud makes a short, plain story.
